@@ -1,4 +1,5 @@
 import { $,db,state,actions,api,esc,btn,icon,badge,bar,modal,page,toast,run,pct,modes } from './ui.js'
+import { createSaver } from './autosave.js'
 import { recommend,clock } from './rules.js'
 
 // เสียงจากไฟล์ที่แอดมินอัปโหลด หรืออ่านบทพูดภาษาอังกฤษด้วยเสียงของเครื่อง
@@ -74,10 +75,14 @@ actions.start=async(mode,id)=>{
 }
 actions.open=async(round,question)=>show(await api('open',{round}),question)
 function show(t,question){
+  state.round?.saver?.stop()
   state.round=t
   const i=t.items.findIndex(q=>q.id===question)
   if(t.submitted)return i<0?actions.result():actions.solution(i)
   if(t.expires)t.end=Date.now()+Date.parse(t.expires)-Date.parse(t.server_time)
+  t.saver=createSaver(t,data=>api('save',data),status=>{
+    if(state.round===t)saveStatus(status)
+  })
   if(i>=0)return actions.go(i)
   quiz()
 }
@@ -107,7 +112,10 @@ function audioBox(q,t){
 actions.play=async()=>{
   const t=state.round,q=current()
   if(t.submitted)return listen(q.audio,q.transcript)
-  const data=await api('play',{round:t.id,question:q.id})
+  // เก็บเสียงที่เคยเปิดในหน่วยความจำเฉพาะรอบฝึก สอบจำลองยังตรวจสิทธิ์ทุกครั้ง
+  t.clips??=new Map()
+  const data=t.clips.get(q.set)||await api('play',{round:t.id,question:q.id})
+  if(t.mode!=='exam')t.clips.set(q.set,data)
   if(t.mode==='exam'){
     t.plays[q.set]=data.count
     $('#left').textContent='เหลือ '+(2-data.count)+' ครั้ง'
@@ -144,6 +152,7 @@ function quiz(){
     </article><aside class="card stack"><b id="count">ตอบแล้ว ${count}/${t.total} ข้อ</b>
     ${bar(count,t.total)}<div id="palette">${palette(t)}</div><small>สีส้มคือข้อที่ตอบแล้ว แตะหมายเลขเพื่อไปยังข้อนั้น</small><small class="shortcut">กด 1–4 เพื่อเลือกคำตอบ<br>กด ← หรือ → เพื่อเปลี่ยนข้อ</small>
     ${btn('ตรวจและส่งคำตอบ','check','secondary')}</aside></div>`,'quiz')
+  if(t.saver.pending())saveStatus('saving')
   // ใช้เวลาคงเหลือจากเซิร์ฟเวอร์ เมื่อรีเฟรชจึงไม่เริ่มนับใหม่
   let timer
   if(exam){
@@ -164,33 +173,53 @@ function quiz(){
     if(key==='ArrowLeft'&&i>0)run('go:'+(i-1))
     if(key==='ArrowRight'&&i+1<t.total)run('go:'+(i+1))
   }
+  function warnIfBusy(event){
+    if(t.saver.pending()){
+      event.preventDefault()
+      event.returnValue=true
+    }
+  }
+  function syncHidden(){
+    if(document.hidden)t.saver.sync()
+  }
+  window.addEventListener('beforeunload',warnIfBusy)
+  window.addEventListener('online',t.saver.sync)
+  document.addEventListener('visibilitychange',syncHidden)
   document.addEventListener('keydown',shortcut)
   state.cleanup=()=>{
+    window.removeEventListener('beforeunload',warnIfBusy)
+    window.removeEventListener('online',t.saver.sync)
+    document.removeEventListener('visibilitychange',syncHidden)
     document.removeEventListener('keydown',shortcut)
     clearInterval(timer)
     stopAudio()
   }
 }
-// บันทึกก่อนเปลี่ยนสถานะบนหน้าจอ กรณีเน็ตหลุดให้กดตัวเลือกเดิมซ้ำได้
-actions.answer=async n=>{
+function saveStatus(status){
+  const box=$('#saved')
+  if(!box)return
+  if(status==='saving')box.textContent='กำลังบันทึก…'
+  if(status==='failed')box.innerHTML=btn('ยังไม่บันทึก · ลองอีกครั้ง','retrySave','retry')
+  if(status==='saved')box.innerHTML='<span class="success">'+icon('CloudCheck',18)+' บันทึกแล้ว</span>'
+}
+actions.retrySave=()=>state.round.saver.sync()
+
+// อัปเดตเฉพาะส่วนที่เห็นทันที ไม่ต้องรอเน็ตก่อนกดข้อถัดไป
+actions.answer=n=>{
   const t=state.round,q=current()
-  const option=$('[data-act="answer:'+n+'"]')
-  option.classList.add('pending')
-  $('#saved').textContent='กำลังบันทึก…'
-  try{await api('save',{round:t.id,question:q.id,choice:Number(n)})}
-  catch(e){option.classList.remove('pending');$('#saved').textContent='ยังไม่บันทึก กรุณาเลือกอีกครั้ง';throw e}
+  if(q.selected===Number(n))return t.saver.sync()
   q.selected=Number(n)
   const count=t.items.filter(x=>x.selected!==null).length
   $('#options').innerHTML=options(q)
   $('#count').textContent='ตอบแล้ว '+count+'/'+t.total+' ข้อ'
   $('progress').value=count
   $('#palette').innerHTML=palette(t)
-  $('#saved').innerHTML='<span class="success">'+icon('CloudCheck',18)+' บันทึกแล้ว</span>'
+  t.saver.answer(q.id,q.selected)
 }
-actions.go=async n=>{
+actions.go=n=>{
   const t=state.round
-  await api('save',{round:t.id,question:t.items[n].id})
   t.current_pos=Number(n)
+  t.saver.move(current().id)
   quiz()
 }
 actions.check=()=>{
@@ -203,7 +232,15 @@ actions.check=()=>{
     ${btn('กลับไปตรวจอีกครั้ง','close','secondary')}</section>`)
 }
 actions.finish=async()=>{
-  const t=await api('submit',{round:state.round.id})
+  const round=state.round
+  // เมื่อหมดเวลาแล้วให้เซิร์ฟเวอร์สรุปจากคำตอบที่ส่งทันเท่านั้น
+  if(!round.end||Date.now()<round.end){
+    try{await round.saver.flush()}
+    catch(error){
+      if(error.message!=='ส่งคำตอบแล้ว')throw Error('ยังส่งไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วกดยืนยันอีกครั้ง')
+    }
+  }
+  const t=await api('submit',{round:round.id})
   // อัปเดตรอบล่าสุดทันทีเมื่อกลับไปเลือกชุดฝึกจากหน้าผล
   const recent={id:t.id,mode:t.mode,title:t.title,sid:t.items[0].set,submitted:t.submitted,score:t.score,total:t.total}
   state.home.history=[recent,...state.home.history.filter(x=>x.id!==t.id)]

@@ -73,19 +73,33 @@ export function page(content,active='home'){
 }
 
 // แนบหลักฐานการล็อกอินให้ Node.js ตรวจทุกคำขอ
+let homeUser,homeTime=0
 export async function api(cmd,p={}){
   const {data:{session}}=await db.auth.getSession()
   if(!session) throw Error('กรุณาเข้าสู่ระบบอีกครั้ง')
-  const res=await fetch('/api/study',{method:'POST',headers:{
+  if(session.user.id!==state.user)throw Error('บัญชีเปลี่ยนแล้ว กรุณาโหลดหน้าเว็บใหม่')
+  const res=await fetch('/api/study',{method:'POST',keepalive:cmd==='save',headers:{
     'Content-Type':'application/json',Authorization:'Bearer '+session.access_token
   },body:JSON.stringify({cmd,p})})
   const data=await res.json()
   if(!res.ok) throw Error(data?.message||'บันทึกไม่สำเร็จ')
+  if(!['home','open','play','adminGet','adminList'].includes(cmd))homeTime=0
   return data
 }
+
+// หน้าหลักกับประวัติใช้ข้อมูลเดียวกัน เก็บชั่วคราวเฉพาะในหน่วยความจำของบัญชีนี้
 export async function refresh(){
-  state.home=await api('home')
-  return state.home
+  const now=Date.now(),user=state.user
+  const thaiDay=ms=>Math.floor((ms+7*3600000)/86400000)
+  if(state.home && homeUser===user && now-homeTime<30000 && thaiDay(now)===thaiDay(homeTime)){
+    return state.home
+  }
+  const data=await api('home')
+  if(state.user!==user)throw Error('กรุณาเข้าสู่ระบบอีกครั้ง')
+  homeUser=user
+  homeTime=now
+  state.home=data
+  return data
 }
 
 // เชื่อม data-act="open:รหัส" กับ actions.open(รหัส) จุดเดียว ป้องกันการคลิกซ้ำ
@@ -94,7 +108,13 @@ export async function run(action,...args){
   const [name,...params]=action.split(':')
   state.busy=true
   const timer=setTimeout(()=>document.body.classList.add('loading'),300)
-  try{ await actions[name](...params,...args) }
+  try{
+    // ออกจากหน้าโจทย์ได้เมื่อฐานข้อมูลยืนยันคำตอบที่ค้างอยู่แล้ว
+    if(['home','history','account'].includes(name)&&state.round?.saver){
+      await state.round.saver.flush()
+    }
+    await actions[name](...params,...args)
+  }
   catch(err){toast(err.message==='Failed to fetch'?'เชื่อมต่อไม่ได้ โปรดลองอีกครั้ง':err.message)}
   finally{state.busy=false;clearTimeout(timer);document.body.classList.remove('loading')}
 }

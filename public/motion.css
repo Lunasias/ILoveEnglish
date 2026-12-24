@@ -10,7 +10,9 @@
 @keyframes checked{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
 @keyframes waitLine{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
 
-main,.auth form,dialog[open],#hint:not([hidden]){animation:enter .24s ease-out}
+main:not(:has(.quiz)),.auth form,dialog[open]{animation:enter .13s ease-out}
+#options h3{animation:fade .1s ease-out}
+#saved .retry{color:#a43322;font-size:.92rem;padding:4px;text-decoration:underline}
 #hint:not([hidden]){animation:pop .25s ease-out}
 dialog[open]::backdrop{animation:fade .16s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}

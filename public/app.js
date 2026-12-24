@@ -21,6 +21,7 @@ actions.eye=name=>{
 actions.auth=(mode='login')=>{
   close()
   $('dialog').innerHTML=''
+  state.round?.saver?.stop()
   state.cleanup?.()
   state.cleanup=null
   const repeat=['signup','reset'].includes(mode)
@@ -197,6 +198,12 @@ actions.pick=(skill,level=preferred(skill),category='ทั้งหมด')=>{
 // Supabase รับลิงก์ยืนยันอีเมลและกู้รหัสผ่านจาก URL
 const recovery=location.hash.includes('type=recovery')
 db.auth.onAuthStateChange((event,session)=>{
+  if(state.user!==session?.user.id){
+    state.round?.saver?.stop()
+    state.home=null
+    state.round=null
+    resetPhoto()
+  }
   state.user=session?.user.id
   state.email=session?.user.email
   if(event==='PASSWORD_RECOVERY') actions.auth('reset')
@@ -205,6 +212,8 @@ db.auth.onAuthStateChange((event,session)=>{
 async function boot(){
   const {data:{session}}=await db.auth.getSession()
   if(!session)return actions.auth()
+  state.user=session.user.id
+  state.email=session.user.email
   if(recovery)return actions.auth('reset')
   $('#app').innerHTML='<div class="center pad">กำลังเปิดข้อมูล… '+btn('ลองใหม่','home','secondary')+'</div>'
   await run('home')
