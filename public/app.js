@@ -10,7 +10,7 @@ function field(label,name,type='text',login=false){
   return `<label>${label}<span class="field">${icon(pass?'LockKeyhole':type==='email'?'Mail':'User',19)}
     <input name="${name}" type="${type}" required maxlength="${name==='name'?50:254}"
       ${pass?'minlength="8"':''} autocomplete="${pass?(login?'current-password':'new-password'):name}">
-    ${pass?btn(icon('Eye',18),'eye:'+name,'bare'):''}</span></label>`
+    ${pass?btn('<span aria-label="แสดงหรือซ่อนรหัสผ่าน">'+icon('Eye',18)+'</span>','eye:'+name,'bare'):''}</span></label>`
 }
 actions.eye=name=>{
   const input=$('input[name="'+name+'"]')
@@ -55,7 +55,7 @@ actions.authenticate=async(mode,{email,password,confirm,name})=>{
   }
   if(mode==='forgot'||(mode==='signup'&&!data.session)){
     actions.auth()
-    $('.error').textContent='ตรวจกล่องจดหมายและโฟลเดอร์สแปม แล้วเปิดลิงก์ที่ได้รับ'
+    $('.error').textContent='ตรวจกล่องจดหมายและโฟลเดอร์สแปม เปิดลิงก์ที่ได้รับ แล้วกลับมาเข้าสู่ระบบ'
     return
   }
   await actions.home()
@@ -70,6 +70,7 @@ actions.logout=async()=>{
 // หน้าหลักเลือกทำต่อจากรอบล่าสุด และบังคับกลับเข้าสอบถ้ายังมีเวลาเหลือ
 actions.home=async()=>{
   const {profile,history,today}=await refresh()
+  state.round=null
   const pending=history.filter(t=>!t.submitted)
   const exam=pending.find(t=>t.mode==='exam')
   if(exam)return actions.open(exam.id)
@@ -83,12 +84,17 @@ actions.home=async()=>{
     <img src="/hero.webp" alt=""></section>
     <section class="card row goal">${icon('Target',34)}<h3>เป้าหมายวันนี้</h3><b>${today}/${profile.goal} ข้อ</b>${bar(today,profile.goal)}${btn(icon('Pencil',18)+'ตั้งเป้า','goal','link')}</section>
     <h2>เลือกโหมด</h2><div class="grid">
-    ${card('Listening','ฟังและจับใจความ · '+preferred('Listening'),'Headphones','pick:Listening')}
-    ${card('Grammar','ไวยากรณ์ · '+preferred('Grammar'),'BookOpen','pick:Grammar','blue')}
+    ${card('Listening',skillSummary('Listening','ฟังและจับใจความ'),'Headphones','pick:Listening')}
+    ${card('Grammar',skillSummary('Grammar','ไวยากรณ์'),'BookOpen','pick:Grammar','blue')}
     ${card('วัดระดับ','Placement Test','Compass','intro:placement','plain')}
     ${card('สอบจำลอง','Mock Exam','Timer','intro:exam','plain')}</div>
     <div class="row between section"><h2>การฝึกล่าสุด</h2>${btn('ดูทั้งหมด →','history','link')}</div>
     ${actions.rows(history.slice(0,3))}<footer>ILoveEnglish · แบบฝึกหัดจัดทำขึ้นเพื่อการศึกษาโดยอิสระ</footer>`)
+}
+function skillSummary(skill,label){
+  const {history,sets}=state.home
+  const last=history.find(t=>t.mode==='practice'&&t.submitted&&sets.some(s=>s.id===t.sid&&s.skill===skill))
+  return label+' · '+preferred(skill)+(last?' · ล่าสุด '+last.score+'/'+last.total:'')
 }
 function preferred(skill){
   const {history,sets}=state.home
@@ -96,7 +102,8 @@ function preferred(skill){
     const lesson=sets.find(s=>s.id===t.sid&&s.skill===skill)
     if(t.mode==='practice'&&lesson)return lesson.level
   }
-  return localStorage.getItem(state.user+skill)||'A1'
+  const level=localStorage.getItem(state.user+skill)
+  return levels.includes(level)?level:'A1'
 }
 actions.account=()=>{
   const p=state.home.profile

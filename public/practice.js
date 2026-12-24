@@ -33,7 +33,15 @@ export function listen(audio,speech){
   if(player)player.playbackRate=Number($('#speed')?.value||1)
 }
 actions.stop=stopAudio
-actions.sound=()=>listen(null,'Welcome to I Love English. Can you hear me clearly?')
+actions.sound=()=>{
+  listen(null,'Welcome to I Love English. Can you hear me clearly?')
+  const heard=$('#heard')
+  if(heard&&utterance){
+    utterance.onstart=()=>{heard.disabled=false}
+  }
+  if($('dialog').open)$('dialog').addEventListener('close',stopAudio,{once:true})
+  else state.cleanup=stopAudio
+}
 actions.intro=mode=>{
   const exam=mode==='exam'
   const pending=state.home.history.find(t=>t.mode===mode&&!t.submitted)
@@ -42,7 +50,7 @@ actions.intro=mode=>{
     <p>${exam?'20 ข้อ แบ่งเป็น Listening 10 ข้อ และ Grammar 10 ข้อ ใช้เวลา 20 นาที ฟังได้ 2 ครั้งต่อคลิป เวลาจะเดินต่อแม้ปิดหน้าเว็บ และระบบจะส่งเมื่อหมดเวลา':'16 ข้อ ทักษะละ 8 ข้อ ไม่จับเวลา ฟังซ้ำได้ ตอบให้ครบเพื่อดูระดับที่แนะนำแยกตามทักษะ'}</p>
     <small>แบบฝึกที่จัดทำขึ้นเอง คะแนนใช้วางแผนฝึกเท่านั้น</small>
     ${btn(icon('Volume2')+'ทดสอบเสียง','sound','secondary')}
-    ${exam?'<label><input type="checkbox" id="heard"> ได้ยินเสียงชัดและพร้อมเริ่มสอบ</label>':''}
+    ${exam?'<label><input type="checkbox" id="heard" disabled> ได้ยินเสียงชัดและพร้อมเริ่มสอบ</label>':''}
     ${btn(pending?'ทำต่อ':'เริ่ม'+modes[mode],pending?'open:'+pending.id:'start:'+mode)}
     ${btn(exam?'ยกเลิก':'ข้าม เลือกฝึกเอง','close','link')}</div>`)
 }
@@ -170,6 +178,9 @@ actions.check=()=>{
 }
 actions.finish=async()=>{
   const t=await api('submit',{round:state.round.id})
+  // อัปเดตรอบล่าสุดทันทีเมื่อกลับไปเลือกชุดฝึกจากหน้าผล
+  const recent={id:t.id,mode:t.mode,title:t.title,sid:t.items[0].set,submitted:t.submitted,score:t.score,total:t.total}
+  state.home.history=[recent,...state.home.history.filter(x=>x.id!==t.id)]
   if(t.mode==='placement'){
     for(const skill of ['Listening','Grammar']){
       const n=t.items.filter(q=>q.skill===skill&&q.ok).length
@@ -190,14 +201,15 @@ actions.result=()=>{
       ${placement?btn('ฝึก '+level,'pick:'+skill+':'+level,'secondary'):''}</div>`
   }).join('')
   const first=t.items[0]
-  page(`<div class="narrow stack"><h1>ผล${modes[t.mode]}</h1>
+  const next=placement?'ดูชุดฝึกที่แนะนำด้านบน':btn('เลือกชุดถัดไป','pick:'+first.skill+':'+first.level,'secondary')
+  page(`<div class="narrow stack"><h1>${t.mode==='practice'?'ผลการฝึก':t.mode==='review'?'ผลการทบทวน':'ผลการ'+modes[t.mode]}</h1>
     <section class="card stack"><div class="score center"><small>${esc(t.title)}</small>
     <h1>${t.score} / ${t.total} · ${pct(t.score,t.total)}%</h1>
     ถูก ${t.score} · ผิด ${t.total-t.score-blank} · เว้นไว้ ${blank}</div>${detail}
     ${placement?'<small>ระดับแนะนำสำหรับเริ่มฝึก เปลี่ยนเองได้ คะแนนนี้ไม่มีผลรับรองระดับภาษา</small>':''}
     </section><section class="card stack"><h3>เลือกข้อเพื่อดูเฉลย</h3>${palette(t)}
     ${btn('ดูเฉลยและคำอธิบาย','solution:0')}
-    ${t.score<t.total?btn('ทบทวนเฉพาะข้อที่พลาด ('+(t.total-t.score)+')','start:review:'+t.id,'secondary'):btn('เลือกชุดถัดไป','pick:'+first.skill+':'+first.level,'secondary')}
+    ${t.score<t.total?btn('ทบทวนเฉพาะข้อที่พลาด ('+(t.total-t.score)+')','start:review:'+t.id,'secondary' ):next}
     ${btn('ดูประวัติและสถิติ','history','link')}</section></div>`,'history')
 }
 actions.solution=n=>{
