@@ -1,0 +1,61 @@
+/* ให้การเคลื่อนไหวสื่อว่าผู้ใช้กดอะไร และระบบตอบรับแล้วหรือยัง */
+@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes ringFill{from{stroke-dashoffset:100}}
+@keyframes greet{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}65%{transform:rotate(3deg)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg) scaleY(.95)}50%{transform:rotate(4deg) scaleY(1.05)}}
+@keyframes listenBars{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes flash{from{background-color:#ffddbd}to{background-color:var(--peach)}}
+@keyframes fly{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+@keyframes checked{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+@keyframes waitLine{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+
+main,.auth form,dialog[open],#hint:not([hidden]){animation:enter .24s ease-out}
+#hint:not([hidden]){animation:pop .25s ease-out}
+dialog[open]::backdrop{animation:fade .16s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.loading:before{width:32%;animation:waitLine 1.2s ease-in-out infinite}
+button,.friend img,.mode .tile,.mode>svg,.open svg,.greeting button svg,.editPhoto svg,.daily .bare svg,.avatar,.streak svg,.streak b,.accountMenu>svg{
+  transition:color .16s,background-color .18s,border-color .18s,transform .22s ease,box-shadow .18s
+}
+button:active{transform:scale(.975)}
+button:disabled{cursor:not-allowed;opacity:.5}
+.friend img{transform-origin:48% 80%;border-radius:46%}
+.friend[aria-expanded=true] img{animation:greet .62s ease-in-out}
+.amount{animation:ringFill .85s .1s cubic-bezier(.2,.72,.31,1) backwards}
+.ring b,.numbers button.here{animation:pop .26s ease-out}
+.attempt .result path{stroke-dasharray:26;animation:checked .45s ease-out}
+#bookmark button[aria-pressed=true] svg{animation:pop .32s}
+.option.chosen{animation:flash .37s ease-out}
+.option.chosen b,#saved .success,.score h1{animation:pop .28s ease-out}
+#saved .success{display:inline-flex;align-items:center;gap:6px;color:#26734b}
+progress::-webkit-progress-value{transition:width .28s}
+#playing:not(:empty){display:inline-flex;align-items:center;gap:3px;color:var(--accent)}
+#playing i{width:3px;height:18px;border-radius:2px;background:currentColor;animation:listenBars .48s ease-in-out infinite alternate}
+#playing i:nth-child(2){animation-delay:-.42s}
+#playing i:nth-child(3){animation-delay:-.21s}
+#playing i:nth-child(4){animation-delay:-.33s;margin-right:7px}
+.score{position:relative;overflow:hidden}
+.score .praise{color:var(--ink);display:block;margin-top:6px}
+.spark{position:absolute;left:50%;top:55%;width:7px;height:11px;border-radius:2px;pointer-events:none;background:#f57a10;animation:fly .95s ease-out both}
+.spark:nth-child(3n){background:#ffa908}
+.spark:nth-child(3n+1){background:#db4c01;border-radius:50%;height:7px}
+@media(hover:hover){
+  .friend:hover img{transform:rotate(-2deg) scale(1.025)}
+  .mode:hover .tile{transform:scale(1.07) rotate(-5deg);background:#ffe3ca}
+  .mode:hover>svg,.attempt:hover .open svg,.greeting button:hover svg{transform:translateX(4px)}
+  .mode:hover>svg,.attempt:hover .open,.streak:hover b{color:var(--accent)}
+  .accountMenu:hover .avatar,.ring:hover,.editPhoto:hover{transform:scale(1.05)}
+  .accountMenu:hover>svg{transform:translateY(3px)}
+  .editPhoto:hover svg,.daily .bare:hover svg{transform:rotate(-12deg)}
+  .streak:hover svg{animation:sway .5s ease-in-out infinite;transform-origin:center bottom;fill:#ffead4}
+  .option:hover{transform:translateX(3px)}
+  .primary:not(:disabled):hover{box-shadow:0 3px 0 #85340c26}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important;transform:none!important;scroll-behavior:auto!important}
+  .ring svg{transform:rotate(-90deg)!important}
+  .avatar img:not(.custom){transform:scale(1.24)!important}
+  .spark{display:none}
+  #notice{transform:translateX(-50%)!important}
+}

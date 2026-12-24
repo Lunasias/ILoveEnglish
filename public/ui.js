@@ -11,6 +11,10 @@ export const modes={practice:'ฝึกปกติ',placement:'วัดระ�
 export const levels=['A1','A2','B1','B2']
 export const brand='<div class="brand"><img src="/logo.svg" alt="">ILoveEnglish</div>'
 
+export function avatar(){
+  return `<img data-avatar alt="" class="${state.photo?'custom':''}" src="${state.photo||'/student.webp'}">`
+}
+
 // ป้องกันข้อความจากผู้ใช้และโจทย์ถูกตีความเป็น HTML
 export const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
@@ -61,9 +65,9 @@ export function page(content,active='home'){
   const admin=active==='admin'
   const tabs=admin?[['admin','คลังชุดฝึก'],['home','ดูหน้าเว็บ']]:[['home','หน้าหลัก'],['history','ประวัติการฝึก']]
   $('#app').innerHTML=`<header><div class="wrap nav">
-    ${btn(brand,'home','bare')}${admin?'<strong class="admin">Admin</strong>':''}
+    <div class="wordmark">${btn(brand,'home','bare')}${admin?'<strong class="admin">Admin</strong>':''}</div>
     <nav>${tabs.map(([id,label])=>btn(label,id,id===active?'active':'')).join('')}</nav>
-    ${btn(`<span class="avatar">${esc(state.home.profile.name.slice(0,1).toUpperCase())}</span><span class="user">${esc(state.home.profile.name)}</span>${icon('ChevronDown',16)}`,'account','bare')}
+    ${btn(`<span class="avatar">${avatar()}</span><span class="user">${esc(state.home.profile.name)}</span>${icon('ChevronDown',16)}`,'account','bare accountMenu')}
   </div></header><main class="wrap">${content}</main>`
   window.scrollTo(0,0)
 }

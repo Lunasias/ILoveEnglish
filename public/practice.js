@@ -2,8 +2,9 @@ import { $,db,state,actions,api,esc,btn,icon,badge,bar,modal,page,toast,run,pct,
 import { recommend,clock } from './rules.js'
 
 // เสียงจากไฟล์ที่แอดมินอัปโหลด หรืออ่านบทพูดภาษาอังกฤษด้วยเสียงของเครื่อง
-let player,utterance
+let player,utterance,playId=0
 export function stopAudio(){
+  playId++
   player?.pause()
   player=null
   if(utterance)window.speechSynthesis.cancel()
@@ -14,11 +15,15 @@ export function stopAudio(){
 export function listen(audio,speech){
   stopAudio()
   const status=$('#playing')
-  if(status)status.textContent='กำลังเล่นเสียง…'
-  const done=()=>{if(status)status.textContent=''}
-  const fail=()=>{done();toast('เล่นเสียงไม่ได้ ลองเปิดเสียงเครื่องและตรวจว่ามีเสียงอ่านภาษาอังกฤษ')}
+  const id=playId
+  const started=()=>{
+    if(status&&id===playId)status.innerHTML='<i></i><i></i><i></i><i></i> กำลังเล่นเสียง…'
+  }
+  const done=()=>{if(status&&id===playId)status.textContent=''}
+  const fail=()=>{if(id!==playId)return;done();toast('เล่นเสียงไม่ได้ ลองเปิดเสียงเครื่องและตรวจว่ามีเสียงอ่านภาษาอังกฤษ')}
   if(audio){
     player=new Audio(db.storage.from('lessons').getPublicUrl(audio).data.publicUrl)
+    player.onplaying=started
     player.onended=done
     player.play().catch(fail)
   }else{
@@ -26,11 +31,16 @@ export function listen(audio,speech){
     utterance=new SpeechSynthesisUtterance(speech)
     utterance.lang='en-US'
     utterance.rate=Number($('#speed')?.value||1)
+    utterance.onstart=started
     utterance.onend=done
     utterance.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()}
     window.speechSynthesis.speak(utterance)
   }
   if(player)player.playbackRate=Number($('#speed')?.value||1)
+}
+actions.speed=value=>{
+  if(player)player.playbackRate=Number(value)
+  if(utterance&&window.speechSynthesis.speaking)toast('ใช้ความเร็วใหม่เมื่อเริ่มฟังครั้งถัดไป')
 }
 actions.stop=stopAudio
 actions.sound=()=>{
@@ -75,7 +85,7 @@ function current(){
   return state.round.items[state.round.current_pos]
 }
 function bookmark(q){
-  return btn(icon('Bookmark',19,q.saved)+(q.saved?'บันทึกไว้แล้ว':'บันทึกข้อ'),'mark','link')
+  return `<button class="link" data-act="mark" aria-pressed="${q.saved}">${icon('Bookmark',19,q.saved)}${q.saved?'บันทึกไว้แล้ว':'บันทึกข้อ'}</button>`
 }
 actions.mark=async()=>{
   const q=current()
@@ -91,8 +101,8 @@ function audioBox(q,t){
   return `<section class="soundbox"><b>${esc(q.title)}</b>
     <small>คลิปสำหรับข้อ ${group.join(', ')} · <span id="left">${exam?'เหลือ '+left+' ครั้ง':'ฟังซ้ำได้'}</span></small>
     <div class="row">${btn(icon('Play',16,true)+'ฟังเสียง','play')+btn('หยุด','stop','secondary')}
-    ${exam?'':'<select aria-label="ความเร็ว" id="speed"><option value="1">1×</option><option value=".75">0.75×</option><option value="1.25">1.25×</option></select>'}
-    <small id="playing"></small></div></section>`
+    ${exam?'':'<select aria-label="ความเร็ว" id="speed" data-change="speed"><option value="1">1×</option><option value=".75">0.75×</option><option value="1.25">1.25×</option></select>'}
+    <small id="playing" role="status"></small></div></section>`
 }
 actions.play=async()=>{
   const t=state.round,q=current()
@@ -129,10 +139,10 @@ function quiz(){
         <span id="bookmark">${exam?'':bookmark(q)}</span></div>
       ${audioBox(q,t)}<div id="options">${options(q)}</div>
       <div class="row between">${i?btn('← ก่อนหน้า','go:'+(i-1),'secondary'):''}
-      <span class="muted" id="saved">${icon('CloudCheck',18)} บันทึกแล้ว</span>
+      <span class="muted" id="saved" role="status">${icon('CloudCheck',18)} บันทึกแล้ว</span>
       ${i+1<t.total?btn('ถัดไป →','go:'+(i+1)):btn('ตรวจคำตอบก่อนส่ง','check')}</div>
     </article><aside class="card stack"><b id="count">ตอบแล้ว ${count}/${t.total} ข้อ</b>
-    ${bar(count,t.total)}<div id="palette">${palette(t)}</div><small>สีส้มคือข้อที่ตอบแล้ว กดเลขเพื่อข้ามข้อ</small>
+    ${bar(count,t.total)}<div id="palette">${palette(t)}</div><small>สีส้มคือข้อที่ตอบแล้ว แตะหมายเลขเพื่อไปยังข้อนั้น</small><small class="shortcut">กด 1–4 เพื่อเลือกคำตอบ<br>กด ← หรือ → เพื่อเปลี่ยนข้อ</small>
     ${btn('ตรวจและส่งคำตอบ','check','secondary')}</aside></div>`,'quiz')
   // ใช้เวลาคงเหลือจากเซิร์ฟเวอร์ เมื่อรีเฟรชจึงไม่เริ่มนับใหม่
   let timer
@@ -145,21 +155,37 @@ function quiz(){
     timer=setInterval(tick,1000)
     tick()
   }
-  state.cleanup=()=>{clearInterval(timer);stopAudio()}
+  // เปิดคีย์ลัดเฉพาะตอนอยู่หน้าโจทย์ ปิดเมื่อผู้ใช้เปลี่ยนหน้า
+  function shortcut(event){
+    if(event.repeat||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return
+    if($('dialog').open||event.target.closest('select,input,textarea,[contenteditable]'))return
+    const key=event.key
+    if(/^[1-4]$/.test(key))run('answer:'+(Number(key)-1))
+    if(key==='ArrowLeft'&&i>0)run('go:'+(i-1))
+    if(key==='ArrowRight'&&i+1<t.total)run('go:'+(i+1))
+  }
+  document.addEventListener('keydown',shortcut)
+  state.cleanup=()=>{
+    document.removeEventListener('keydown',shortcut)
+    clearInterval(timer)
+    stopAudio()
+  }
 }
 // บันทึกก่อนเปลี่ยนสถานะบนหน้าจอ กรณีเน็ตหลุดให้กดตัวเลือกเดิมซ้ำได้
 actions.answer=async n=>{
   const t=state.round,q=current()
+  const option=$('[data-act="answer:'+n+'"]')
+  option.classList.add('pending')
   $('#saved').textContent='กำลังบันทึก…'
   try{await api('save',{round:t.id,question:q.id,choice:Number(n)})}
-  catch(e){$('#saved').textContent='ยังไม่บันทึก กรุณาเลือกอีกครั้ง';throw e}
+  catch(e){option.classList.remove('pending');$('#saved').textContent='ยังไม่บันทึก กรุณาเลือกอีกครั้ง';throw e}
   q.selected=Number(n)
   const count=t.items.filter(x=>x.selected!==null).length
   $('#options').innerHTML=options(q)
   $('#count').textContent='ตอบแล้ว '+count+'/'+t.total+' ข้อ'
   $('progress').value=count
   $('#palette').innerHTML=palette(t)
-  $('#saved').textContent='✓ บันทึกแล้ว'
+  $('#saved').innerHTML='<span class="success">'+icon('CloudCheck',18)+' บันทึกแล้ว</span>'
 }
 actions.go=async n=>{
   const t=state.round
@@ -188,6 +214,22 @@ actions.finish=async()=>{
     }
   }
   show(t)
+  if(t.score===t.total)celebrate()
+}
+
+// ฉลองคะแนนเต็มเฉพาะตอนส่งรอบใหม่ ไม่เล่นซ้ำทุกครั้งที่เปิดประวัติ
+function celebrate(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const box=$('.score')
+  for(let i=0;i<24;i++){
+    const dot=document.createElement('i')
+    dot.className='spark'
+    const angle=i*Math.PI/12
+    dot.style.setProperty('--dx',Math.cos(angle)*box.clientWidth*.57+'px')
+    dot.style.setProperty('--dy',Math.sin(angle)*box.clientHeight*.75+'px')
+    box.append(dot)
+    dot.onanimationend=()=>dot.remove()
+  }
 }
 actions.result=()=>{
   const t=state.round,blank=t.items.filter(q=>q.selected===null).length
@@ -205,7 +247,8 @@ actions.result=()=>{
   page(`<div class="narrow stack"><h1>${t.mode==='practice'?'ผลการฝึก':t.mode==='review'?'ผลการทบทวน':'ผลการ'+modes[t.mode]}</h1>
     <section class="card stack"><div class="score center"><small>${esc(t.title)}</small>
     <h1>${t.score} / ${t.total} · ${pct(t.score,t.total)}%</h1>
-    ถูก ${t.score} · ผิด ${t.total-t.score-blank} · เว้นไว้ ${blank}</div>${detail}
+    ถูก ${t.score} · ผิด ${t.total-t.score-blank} · เว้นไว้ ${blank}
+    ${t.score===t.total?'<b class="praise">ถูกครบทุกข้อแล้ว!</b>':''}</div>${detail}
     ${placement?'<small>ระดับแนะนำสำหรับเริ่มฝึก เปลี่ยนเองได้ คะแนนนี้ไม่มีผลรับรองระดับภาษา</small>':''}
     </section><section class="card stack"><h3>เลือกข้อเพื่อดูเฉลย</h3>${palette(t)}
     ${btn('ดูเฉลยและคำอธิบาย','solution:0')}

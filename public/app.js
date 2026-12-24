@@ -1,4 +1,6 @@
-import { close,$,db,actions,state,brand,api,refresh,btn,icon,toast,page,modal,esc,bar,levels,select,skillIcon,run } from './ui.js'
+import { close,$,db,actions,state,brand,api,refresh,btn,icon,toast,page,modal,esc,avatar,levels,select,skillIcon,run } from './ui.js'
+import {practiceDays,weak} from './rules.js'
+import {loadPhoto,resetPhoto} from './avatar.js'
 import './practice.js'
 import './progress.js'
 import './admin.js'
@@ -23,7 +25,7 @@ actions.auth=(mode='login')=>{
   state.cleanup=null
   const repeat=['signup','reset'].includes(mode)
   $('#app').innerHTML=`<div class="auth">
-    <section>${brand}<img class="authPic" src="/hero.webp" alt=""><div><h2>KMITL English Exit Exam</h2>Listening & Grammar</div></section>
+    <section>${brand}<img class="authPic" src="/student.webp" alt=""><div><h2>KMITL English Exit Exam</h2>Listening & Grammar</div></section>
     <form data-form="authenticate:${mode}" class="stack">
       <h1>${titles[mode]}</h1>
       ${mode==='signup'?field('ชื่อที่แสดง','name'):''}
@@ -75,27 +77,74 @@ actions.home=async()=>{
   const exam=pending.find(t=>t.mode==='exam')
   if(exam)return actions.open(exam.id)
   const last=pending[0]
-  const card=(title,sub,i,action,color='orange')=>btn(
-    `<span class="tile ${color}">${icon(i,35)}</span><span><b>${title}</b><small>${sub}</small></span>${icon('ChevronRight')}`,action,'card mode')
-  page(`<section class="hero">
-    <div><strong>KMITL ENGLISH EXIT EXAM</strong><h1>สวัสดี ${esc(profile.name)}</h1>
-    <p>${last?esc(last.title)+' · ข้อ '+(last.current_pos+1)+' จาก '+last.total:'เลือกทักษะที่อยากฝึก หรือเริ่มจากการวัดระดับ'}</p>
-    ${btn(icon('Play',18,true)+(last?'ทำต่อจากเดิม':'เริ่มวัดระดับ'),last?'open:'+last.id:'intro:placement')}</div>
-    <img src="/hero.webp" alt=""></section>
-    <section class="card row goal">${icon('Target',34)}<h3>เป้าหมายวันนี้</h3><b>${today}/${profile.goal} ข้อ</b>${bar(today,profile.goal)}${btn(icon('Pencil',18)+'ตั้งเป้า','goal','link')}</section>
-    <h2>เลือกโหมด</h2><div class="grid">
-    ${card('Listening',skillSummary('Listening','ฟังและจับใจความ'),'Headphones','pick:Listening')}
-    ${card('Grammar',skillSummary('Grammar','ไวยากรณ์'),'BookOpen','pick:Grammar','blue')}
-    ${card('วัดระดับ','Placement Test','Compass','intro:placement','plain')}
-    ${card('สอบจำลอง','Mock Exam','Timer','intro:exam','plain')}</div>
-    <div class="row between section"><h2>การฝึกล่าสุด</h2>${btn('ดูทั้งหมด →','history','link')}</div>
-    ${actions.rows(history.slice(0,3))}<footer>ILoveEnglish · แบบฝึกหัดจัดทำขึ้นเพื่อการศึกษาโดยอิสระ</footer>`)
+  const mode=(title,sub,i,action)=>btn(
+    `<span class="tile">${icon(i)}</span><span><b>${title}</b><small>${sub}</small></span>${icon('ChevronRight')}`,action,'mode')
+  const days=practiceDays(history)
+  const progress=Math.min(today/profile.goal,1)
+  page(`<div class="dashboard">
+    <section class="welcome">
+      <div class="portrait">
+        <button class="friend" type="button" data-act="hint" aria-label="ขอคำแนะนำการฝึก" aria-expanded="false" aria-controls="hint">${avatar()}</button>
+        <button type="button" class="editPhoto" aria-label="แก้ไขรูปโปรไฟล์" data-act="picture">${icon('Pencil')}</button>
+        <div id="hint" role="status" hidden></div>
+      </div>
+      <div class="greeting">
+        <strong>KMITL ENGLISH EXIT EXAM</strong>
+        <h1>สวัสดี ${esc(profile.name)}!</h1>
+        <p>${last?esc(last.title)+' · ข้อ '+(last.current_pos+1)+' จาก '+last.total:'พร้อมฝึกภาษาอังกฤษกันไหม?'}</p>
+        ${btn((last?'ทำต่อจากเดิม':'เริ่มวัดระดับ')+icon('ArrowRight'),last?'open:'+last.id:'intro:placement')}
+      </div>
+      <div class="daily">
+        <h2>เป้าหมายวันนี้ <button class="bare" data-act="goal" aria-label="แก้ไขเป้าหมายวันนี้">${icon('Pencil')}</button></h2>
+        <div class="dailyStats">
+          <button class="ring" data-act="goal" aria-label="ฝึกแล้ว ${today} จาก ${profile.goal} ข้อ แก้ไขเป้าหมาย">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/>
+              <circle class="amount" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-progress*100}"/></svg>
+            <b class="${String(today).length+String(profile.goal).length>4?'compact':''}">${today}/${profile.goal}</b>
+          </button>
+          <button class="streak" data-act="days" title="ดูวิธีนับวันฝึกต่อเนื่อง">
+            <svg viewBox="0 0 42 56" aria-hidden="true"><path d="M16 53C2 49 -1 36 10 19Q11 25 14 29C14 17 24 11 21 3Q32 14 29 29L36 21C42 36 39 49 27 53"/></svg>
+            <span><b>${days} วัน</b><small>ฝึกต่อเนื่อง</small></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="practiceModes"><h2>เลือกโหมดฝึก</h2><div class="modeGrid">
+      ${mode('Listening','ฟังจับใจความ · '+preferred('Listening'),'Headphones','pick:Listening')}
+      ${mode('Grammar','ไวยากรณ์ · '+preferred('Grammar'),'BookOpen','pick:Grammar')}
+      ${mode('วัดระดับ','Placement Test','Compass','intro:placement')}
+      ${mode('สอบจำลอง','Mock Exam','Timer','intro:exam')}
+    </div></section>
+    <div class="row between recent"><h2>การฝึกล่าสุด</h2>${btn('ดูทั้งหมด'+icon('ArrowRight'),'history','link')}</div>
+    ${actions.rows(history.slice(0,3))}</div>`)
+  loadPhoto().catch(()=>{})
 }
-function skillSummary(skill,label){
-  const {history,sets}=state.home
-  const last=history.find(t=>t.mode==='practice'&&t.submitted&&sets.some(s=>s.id===t.sid&&s.skill===skill))
-  return label+' · '+preferred(skill)+(last?' · ล่าสุด '+last.score+'/'+last.total:'')
+
+// ใช้ประวัติจริงประกอบคำแนะนำสั้น ๆ เมื่อกดที่ตัวละคร
+let hintTimer
+actions.hint=()=>{
+  const {profile,today,history,topics}=state.home
+  const gap=profile.goal-today
+  const topic=topics.filter(weak).sort((a,b)=>a.score/a.total-b.score/b.total)[0]
+  const message=[
+    gap>0?'อีก '+gap+' ข้อก็ถึงเป้าหมายวันนี้แล้ว!':'ถึงเป้าหมายแล้ว! ลองทบทวนข้อที่พลาดกันไหม?',
+    topic?'ลองฝึก '+topic.topic+' อีกสักชุดนะ':'ลองฟังรอบแรกเพื่อจับใจความ แล้วฟังซ้ำเพื่อเก็บรายละเอียดนะ',
+    history.some(t=>!t.submitted)?'มีชุดที่ทำค้างไว้ กด “ทำต่อจากเดิม” ได้เลย':'เจอข้อที่อยากกลับมาดู กดรูปที่คั่นเพื่อเก็บไว้ได้นะ'
+  ]
+  const box=$('#hint'),friend=$('.friend')
+  const hide=()=>{box.hidden=true;friend.setAttribute('aria-expanded','false')}
+  clearTimeout(hintTimer)
+  if(!box.hidden)return hide()
+  box.textContent=message[state.tipIndex||0]
+  state.tipIndex=((state.tipIndex||0)+1)%message.length
+  box.hidden=false
+  friend.setAttribute('aria-expanded','true')
+  hintTimer=setTimeout(hide,4800)
 }
+actions.days=()=>modal(`<div class="stack"><h2>ฝึกต่อเนื่อง ${practiceDays(state.home.history)} วัน</h2>
+  <p>ส่งชุดฝึก Listening หรือ Grammar อย่างน้อยวันละ 1 ชุด นับวันตามเวลาไทย ทำหลายชุดในวันเดียวก็นับเป็น 1 วัน</p>
+  <p>ถ้าวันนี้ยังไม่ได้ฝึก ระบบจะแสดงจำนวนวันที่ทำต่อเนื่องถึงเมื่อวาน</p>
+  ${btn('เลือกชุดฝึก','close')}</div>`)
 function preferred(skill){
   const {history,sets}=state.home
   for(const t of history){
@@ -108,7 +157,7 @@ function preferred(skill){
 actions.account=()=>{
   const p=state.home.profile
   page(`<section class="narrow stack"><h1>บัญชีของฉัน</h1>
-  <form data-form="profile" class="card stack"><b>${esc(state.email)}</b>
+  <form data-form="profile" class="card stack"><div class="row">${btn('<span class="avatar">'+avatar()+'</span>'+icon('Pencil',17),'picture','bare accountPhoto')}<b class="grow">${esc(state.email)}</b></div>
   <label>ชื่อที่แสดง<input required name="name" maxlength="50" value="${esc(p.name)}"></label>
   <button class="primary">บันทึก</button></form>
   ${btn('เป้าหมายรายวัน · '+p.goal+' ข้อ','goal','secondary')}
@@ -130,9 +179,9 @@ actions.pick=(skill,level=preferred(skill),category='ทั้งหมด')=>{
   const list=pool.filter(s=>category==='ทั้งหมด'||s.category===category)
   const listening=skill==='Listening'
   page(`<div class="banner row between ${listening?'orange':'blue'}"><div>
-    <h1>${skill} <span>${skillIcon(skill)}</span></h1><p>${listening?'ฝึกฟังและจับใจความ':'ฝึกไวยากรณ์และโครงสร้างประโยค'}</p>
+    <h1>${skill}</h1><p>${listening?'ฝึกฟังและจับใจความ':'ฝึกไวยากรณ์และโครงสร้างประโยค'}</p>
     ${listening?btn(icon('Volume2')+'ทดสอบเสียง','sound','secondary'):''}</div>
-    ${listening?'<img src="/hero.webp" alt="">':icon('BookOpen',100)}</div>
+    ${icon(listening?'Headphones':'BookOpen',80)}</div>
     <h2>เลือกระดับ</h2><div class="levels">${levels.map(l=>btn('<b>'+l+'</b><small>'+sets.filter(s=>s.skill===skill&&s.level===l).length+' ชุด</small>','pick:'+skill+':'+l,l===level?'chosen':'secondary')).join('')}</div>
     <section class="row section between"><h2>เลือกชุดฝึก</h2>
     ${select('หมวด',['ทั้งหมด',...new Set(pool.map(s=>s.category))],category,'pick:'+skill+':'+level)}</section>
@@ -151,7 +200,7 @@ db.auth.onAuthStateChange((event,session)=>{
   state.user=session?.user.id
   state.email=session?.user.email
   if(event==='PASSWORD_RECOVERY') actions.auth('reset')
-  if(event==='SIGNED_OUT'){state.home=null;state.round=null;actions.auth()}
+  if(event==='SIGNED_OUT'){state.home=null;state.round=null;state.tipIndex=0;resetPhoto();actions.auth()}
 })
 async function boot(){
   const {data:{session}}=await db.auth.getSession()

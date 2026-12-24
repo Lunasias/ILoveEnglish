@@ -1,8 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {recommend,weak,clock} from '../public/rules.js'
+import {recommend,weak,clock,practiceDays} from '../public/rules.js'
 import study from '../api/study.js'
 
+test('นับวันฝึกตามเวลาไทย ไม่ซ้ำ ไม่รวมสอบจำลองและรอบค้าง',()=>{
+  const now=Date.parse('2026-12-24T17:10:00Z')
+  const round=submitted=>({mode:'practice',submitted})
+  const rows=[round('2026-12-23T16:59:00Z'),round('2026-12-23T17:00:00Z'),
+    round('2026-12-24T09:00:00Z'),round(null),{mode:'exam',submitted:'2026-12-24T17:01:00Z'}]
+  assert.equal(practiceDays([],now),0)
+  assert.equal(practiceDays(rows,now),2)
+  assert.equal(practiceDays(rows,now+86400000),0)
+  assert.equal(practiceDays([...rows,round('2026-12-24T17:02:00Z')],now),3)
+})
 test('แนะนำระดับทั้ง 9 คะแนน',()=>{
   assert.deepEqual([0,1,2,3,4,5,6,7,8].map(recommend),['A1','A1','A1','A2','A2','B1','B1','B2','B2'])
 })

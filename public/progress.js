@@ -1,15 +1,22 @@
-import { $,actions,refresh,api,page,btn,icon,select,esc,badge,bar,pct,levels,modes } from './ui.js'
+import { $,state,actions,refresh,api,page,btn,icon,select,esc,badge,bar,pct,levels,modes } from './ui.js'
 import { weak } from './rules.js'
 
 // หน้าหลักและหน้าประวัติใช้แถวข้อมูลแบบเดียวกัน
-actions.rows=list=>`<section class="card list">${list.map(t=>{
-  const date=new Date(t.updated).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'})
-  return `<div class="row item">${icon(t.submitted?'CircleCheck':'Clock')}
-    <div class="grow"><b>${esc(t.title)}</b><small>${modes[t.mode]} · ${date}</small></div>
-    <strong>${t.submitted?t.score+'/'+t.total:'ทำค้างไว้'}</strong>
-    ${btn(t.submitted?'ดูผล':'ทำต่อ','open:'+t.id,'secondary')}</div>`
-}).join('')||'<p class="center">ยังไม่มีประวัติในรายการนี้</p>'}</section>`
-
+actions.rows=list=>{
+  const sets=state.home.sets
+  const dateFormat=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Bangkok'})
+  const iconByMode={placement:'Compass',exam:'Timer',review:'RotateCcw'}
+  return `<div class="attempts">${list.map(t=>{
+    const lesson=sets.find(s=>s.id===t.sid)
+    const skill=t.mode==='practice'?lesson?.skill:null
+    const symbol=iconByMode[t.mode]||(skill==='Listening'?'Headphones':'BookOpen')
+    const status=t.submitted?`<i>${icon('Check')}</i> ${t.score}/${t.total}`:'ค้างไว้'
+    const row=`<span class="attemptTitle"><span>${icon(symbol)}</span><b>${esc(t.title)}</b></span>
+      <span class="kind">${skill||modes[t.mode]}</span><time>${dateFormat.format(new Date(t.updated))}</time>
+      <span class="result">${status}</span><span class="open">${t.submitted?'ดูผล':'ทำต่อ'}${icon('ChevronRight')}</span>`
+    return btn(row,'open:'+t.id,'attempt')
+  }).join('')||'<p class="empty">ยังไม่มีประวัติการฝึก</p>'}</div>`
+}
 const tabs={list:'ประวัติการฝึก',stats:'สถิติและจุดอ่อน',marks:'ข้อที่บันทึกไว้'}
 const skills=['ทุกทักษะ','Listening','Grammar']
 let home
