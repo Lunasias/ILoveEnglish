@@ -3,13 +3,13 @@
 @keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes sway{0%,100%{transform:rotate(-4deg) scaleY(.95)}50%{transform:rotate(4deg) scaleY(1.05)}}
 @keyframes listenBars{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
-@keyframes flash{from{background-color:#ffddbd}to{background-color:var(--peach)}}
+@keyframes flash{from{background-color:var(--flash)}to{background-color:var(--peach)}}
 @keyframes fly{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
 @keyframes waitLine{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
 
 main:not(:has(.quiz)),.auth form,dialog[open]{animation:enter .13s ease-out}
 #options h3{animation:fade .1s ease-out}
-#saved .retry{color:#a43322;font-size:.92rem;padding:4px;text-decoration:underline}
+#saved .retry{color:var(--danger);font-size:.92rem;padding:4px;text-decoration:underline}
 dialog[open]::backdrop{animation:fade .16s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .loading:before{width:32%;animation:waitLine 1.2s ease-in-out infinite}
@@ -22,7 +22,7 @@ button:disabled{cursor:not-allowed;opacity:.5}
 #bookmark button[aria-pressed=true] svg{animation:pop .32s}
 .option.chosen{animation:flash .37s ease-out}
 .option.chosen b,#saved .success,.score h1{animation:pop .28s ease-out}
-#saved .success{display:inline-flex;align-items:center;gap:6px;color:#26734b}
+#saved .success{display:inline-flex;align-items:center;gap:6px;color:var(--success)}
 progress::-webkit-progress-value{transition:width .28s}
 #playing:not(:empty){display:inline-flex;align-items:center;gap:3px;color:var(--accent)}
 #playing i{width:3px;height:18px;border-radius:2px;background:currentColor;animation:listenBars .48s ease-in-out infinite alternate}
@@ -35,13 +35,13 @@ progress::-webkit-progress-value{transition:width .28s}
 .spark:nth-child(3n){background:#ffa908}
 .spark:nth-child(3n+1){background:#db4c01;border-radius:50%;height:7px}
 @media(hover:hover){
-  .mode:hover .tile{transform:scale(1.07) rotate(-5deg);background:#ffe3ca}
+  .mode:hover .tile{transform:scale(1.07) rotate(-5deg);background:var(--peach)}
   .mode:hover>svg,.attempt:hover .open svg{transform:translateX(4px)}
   .mode:hover>svg,.attempt:hover .open{color:var(--accent)}
   .accountMenu:hover .avatar{transform:scale(1.05)}
   .accountMenu:hover>svg{transform:translateY(3px)}
-  .streak:hover svg{animation:sway .5s ease-in-out infinite;transform-origin:center bottom;fill:#ffead4}
-  .option:hover{transform:translateX(3px)}
+  .streak:hover svg{animation:sway .5s ease-in-out infinite;transform-origin:center bottom;fill:var(--peach)}
+  button.option:hover{transform:translateX(3px)}
   .primary:not(:disabled):hover{box-shadow:0 3px 0 #85340c26}
 }
 @media(prefers-reduced-motion:reduce){

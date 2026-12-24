@@ -1,5 +1,5 @@
 import {artwork,curriculum,featuredLesson} from './lessons.js'
-import { close,$,db,actions,state,brand,api,refresh,btn,icon,toast,page,modal,esc,avatar,levels,select,run } from './ui.js'
+import { close,$,db,actions,state,brand,themeButton,api,refresh,btn,icon,toast,page,modal,esc,avatar,levels,select,run } from './ui.js'
 import {practiceDays,weak} from './rules.js'
 import {loadPhoto,resetPhoto} from './avatar.js'
 import './practice.js'
@@ -27,7 +27,8 @@ actions.auth=(mode='login')=>{
   state.cleanup=null
   const repeat=['signup','reset'].includes(mode)
   $('#app').innerHTML=`<div class="auth">
-    <section>${brand}<div class="authScene">${artwork({title:"At the Station"})}<div><span class="eyebrow">Listening & Grammar</span><h2>KMITL English Exit Exam</h2></div></div></section>
+    <section><div class="row between">${brand}${themeButton()}</div>
+      <div class="authScene">${artwork({title:"At the Station"})}<div><span class="eyebrow">Listening & Grammar</span><h2>KMITL English Exit Exam</h2></div></div></section>
     <form data-form="authenticate:${mode}" class="stack">
       <h1>${titles[mode]}</h1>
       ${mode==='signup'?field('ชื่อที่แสดง','name'):''}

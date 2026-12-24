@@ -11,6 +11,21 @@ export const modes={practice:'ฝึกปกติ',placement:'วัดระ�
 export const levels=['A1','A2','B1','B2']
 export const brand='<div class="brand"><img src="/logo.svg" alt="">ILoveEnglish</div>'
 
+const isDark=()=>document.documentElement.dataset.theme==='dark'
+export function themeButton(){
+  return `<button type="button" class="themeButton" data-act="theme" aria-label="โหมดมืด"
+    aria-pressed="${isDark()}" title="${isDark()?'เปลี่ยนเป็นโหมดสว่าง':'เปลี่ยนเป็นโหมดมืด'}">
+    ${icon(isDark()?'Sun':'Moon')}</button>`
+}
+actions.theme=()=>{
+  const theme=isDark()?'light':'dark'
+  document.documentElement.dataset.theme=theme
+  try { localStorage.setItem('ile-theme',theme) } catch {}
+  // เปลี่ยนเฉพาะปุ่มเพื่อให้เสียง ตัวจับเวลา และแบบฟอร์มทำงานต่อ
+  $('.themeButton').outerHTML=themeButton()
+  $('.themeButton').focus({preventScroll:true})
+}
+
 export function avatar(){
   return `<img data-avatar alt="" class="${state.photo?'custom':''}" src="${state.photo||'/listener.webp'}">`
 }
@@ -58,7 +73,7 @@ export function page(content,active='home'){
   state.cleanup?.()
   state.cleanup=null
   if(active==='quiz'&&state.round?.mode==='exam'){
-    $('#app').innerHTML=`<header><div class="wrap nav">${brand} สอบจำลอง</div></header><main class="wrap">${content}</main>`
+    $('#app').innerHTML=`<header><div class="wrap nav">${brand}<div class="navActions">สอบจำลอง ${themeButton()}</div></div></header><main class="wrap">${content}</main>`
     window.scrollTo(0,0)
     return
   }
@@ -67,7 +82,9 @@ export function page(content,active='home'){
   $('#app').innerHTML=`<header><div class="wrap nav">
     <div class="wordmark">${btn(brand,'home','bare')}${admin?'<strong class="admin">Admin</strong>':''}</div>
     <nav aria-label="เมนูหลัก">${tabs.map(([id,label])=>btn(label,id,id===active?'active':'')).join('')}</nav>
-    ${btn(`<span class="avatar" role="img" aria-label="บัญชีของฉัน">${avatar()}</span><span class="user">${esc(state.home.profile.name)}</span>${icon('ChevronDown',16)}`,'account','bare accountMenu')}
+    <div class="navActions">${themeButton()}
+      ${btn(`<span class="avatar" role="img" aria-label="บัญชีของฉัน">${avatar()}</span><span class="user">${esc(state.home.profile.name)}</span>${icon('ChevronDown',16)}`,'account','bare accountMenu')}
+    </div>
   </div></header><main class="wrap">${content}</main>`
   window.scrollTo(0,0)
 }
