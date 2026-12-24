@@ -1,0 +1,1 @@
+{"name":"iloveenglish","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node local.js","test":"node --test tests/*.test.js","build":"node build.js"},"dependencies":{"@supabase/supabase-js":"2.89.0","esbuild":"0.25.12"}}

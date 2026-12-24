@@ -1,0 +1,215 @@
+import { $,db,state,actions,api,esc,btn,icon,badge,bar,modal,page,toast,run,pct,modes } from './ui.js'
+import { recommend,clock } from './rules.js'
+
+// เสียงจากไฟล์ที่แอดมินอัปโหลด หรืออ่านบทพูดภาษาอังกฤษด้วยเสียงของเครื่อง
+let player,utterance
+export function stopAudio(){
+  player?.pause()
+  player=null
+  if(utterance)window.speechSynthesis.cancel()
+  utterance=null
+  const status=$('#playing')
+  if(status)status.textContent=''
+}
+export function listen(audio,speech){
+  stopAudio()
+  const status=$('#playing')
+  if(status)status.textContent='กำลังเล่นเสียง…'
+  const done=()=>{if(status)status.textContent=''}
+  const fail=()=>{done();toast('เล่นเสียงไม่ได้ ลองเปิดเสียงเครื่องและตรวจว่ามีเสียงอ่านภาษาอังกฤษ')}
+  if(audio){
+    player=new Audio(db.storage.from('lessons').getPublicUrl(audio).data.publicUrl)
+    player.onended=done
+    player.play().catch(fail)
+  }else{
+    if(!window.speechSynthesis)return fail()
+    utterance=new SpeechSynthesisUtterance(speech)
+    utterance.lang='en-US'
+    utterance.rate=Number($('#speed')?.value||1)
+    utterance.onend=done
+    utterance.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()}
+    window.speechSynthesis.speak(utterance)
+  }
+  if(player)player.playbackRate=Number($('#speed')?.value||1)
+}
+actions.stop=stopAudio
+actions.sound=()=>listen(null,'Welcome to I Love English. Can you hear me clearly?')
+actions.intro=mode=>{
+  const exam=mode==='exam'
+  const pending=state.home.history.find(t=>t.mode===mode&&!t.submitted)
+  modal(`<div class="stack"><span class="tile orange">${icon(exam?'Timer':'Compass',32)}</span>
+    <h2>${exam?'สอบจำลอง · Mock Exam':'วัดระดับ · Placement Test'}</h2>
+    <p>${exam?'20 ข้อ แบ่งเป็น Listening 10 ข้อ และ Grammar 10 ข้อ ใช้เวลา 20 นาที ฟังได้ 2 ครั้งต่อคลิป เวลาจะเดินต่อแม้ปิดหน้าเว็บ และระบบจะส่งเมื่อหมดเวลา':'16 ข้อ ทักษะละ 8 ข้อ ไม่จับเวลา ฟังซ้ำได้ ตอบให้ครบเพื่อดูระดับที่แนะนำแยกตามทักษะ'}</p>
+    <small>แบบฝึกที่จัดทำขึ้นเอง คะแนนใช้วางแผนฝึกเท่านั้น</small>
+    ${btn(icon('Volume2')+'ทดสอบเสียง','sound','secondary')}
+    ${exam?'<label><input type="checkbox" id="heard"> ได้ยินเสียงชัดและพร้อมเริ่มสอบ</label>':''}
+    ${btn(pending?'ทำต่อ':'เริ่ม'+modes[mode],pending?'open:'+pending.id:'start:'+mode)}
+    ${btn(exam?'ยกเลิก':'ข้าม เลือกฝึกเอง','close','link')}</div>`)
+}
+actions.start=async(mode,id)=>{
+  if(mode==='exam'&&!$('#heard')?.checked)throw Error('กรุณาทดสอบเสียงและยืนยันก่อนเริ่ม')
+  stopAudio()
+  const p={mode}
+  if(mode==='practice')p.set=id
+  if(mode==='review')p.source=id
+  show(await api('start',p))
+}
+actions.open=async(round,question)=>show(await api('open',{round}),question)
+function show(t,question){
+  state.round=t
+  const i=t.items.findIndex(q=>q.id===question)
+  if(t.submitted)return i<0?actions.result():actions.solution(i)
+  if(t.expires)t.end=Date.now()+Date.parse(t.expires)-Date.parse(t.server_time)
+  if(i>=0)return actions.go(i)
+  quiz()
+}
+function current(){
+  return state.round.items[state.round.current_pos]
+}
+function bookmark(q){
+  return btn(icon('Bookmark',19,q.saved)+(q.saved?'บันทึกไว้แล้ว':'บันทึกข้อ'),'mark','link')
+}
+actions.mark=async()=>{
+  const q=current()
+  await api('bookmark',{question:q.id,saved:!q.saved})
+  q.saved=!q.saved
+  $('#bookmark').innerHTML=bookmark(q)
+}
+function audioBox(q,t){
+  if(q.skill!=='Listening')return ''
+  const exam=t.mode==='exam'&&!t.submitted
+  const left=2-(t.plays[q.set]||0)
+  const group=t.items.flatMap((item,i)=>item.set===q.set?[i+1]:[])
+  return `<section class="soundbox"><b>${esc(q.title)}</b>
+    <small>คลิปสำหรับข้อ ${group.join(', ')} · <span id="left">${exam?'เหลือ '+left+' ครั้ง':'ฟังซ้ำได้'}</span></small>
+    <div class="row">${btn(icon('Play',16,true)+'ฟังเสียง','play')+btn('หยุด','stop','secondary')}
+    ${exam?'':'<select aria-label="ความเร็ว" id="speed"><option value="1">1×</option><option value=".75">0.75×</option><option value="1.25">1.25×</option></select>'}
+    <small id="playing"></small></div></section>`
+}
+actions.play=async()=>{
+  const t=state.round,q=current()
+  if(t.submitted)return listen(q.audio,q.transcript)
+  const data=await api('play',{round:t.id,question:q.id})
+  if(t.mode==='exam'){
+    t.plays[q.set]=data.count
+    $('#left').textContent='เหลือ '+(2-data.count)+' ครั้ง'
+  }
+  listen(data.audio,data.speech)
+}
+function palette(t){
+  return `<div class="numbers">${t.items.map((q,i)=>{
+    const color=t.submitted?(q.ok?'right':'wrong'):q.selected===null?'':'answered'
+    return btn((i+1)+(t.submitted?(q.ok?' ✓':' ×'):''),(t.submitted?'solution:':'go:')+i,
+      color+(t.current_pos===i?' here':''))
+  }).join('')}</div>`
+}
+function options(q,graded=false){
+  return `<h3 lang="en">${esc(q.prompt)}</h3><div class="stack choices">${q.choices.map((v,i)=>{
+    const mine=i===q.selected
+    const color=graded?(i===q.correct?'right':mine?'wrong':''):mine?'chosen':''
+    const label=`<b>${'ABCD'[i]}</b><span>${esc(v)}</span>${mine?'<small>ที่เลือก</small>':''}${graded&&i===q.correct?'<strong>ถูก</strong>':''}`
+    return graded?`<div class="option ${color}">${label}</div>`:btn(label,'answer:'+i,'option '+color)
+  }).join('')}</div>`
+}
+function quiz(){
+  const t=state.round,q=current(),i=t.current_pos,exam=t.mode==='exam'
+  const count=t.items.filter(x=>x.selected!==null).length
+  page(`<div class="row between"><h2>${esc(t.title)}</h2>
+    ${exam?'<b class="tag orange" id="timer"></b>':btn('ออกไปทำต่อภายหลัง','home','link')}</div>
+    <div class="quiz"><article class="card stack">
+      <div class="row between">${badge(q)} <b>ข้อ ${i+1} / ${t.total}</b>
+        <span id="bookmark">${exam?'':bookmark(q)}</span></div>
+      ${audioBox(q,t)}<div id="options">${options(q)}</div>
+      <div class="row between">${i?btn('← ก่อนหน้า','go:'+(i-1),'secondary'):''}
+      <span class="muted" id="saved">${icon('CloudCheck',18)} บันทึกแล้ว</span>
+      ${i+1<t.total?btn('ถัดไป →','go:'+(i+1)):btn('ตรวจคำตอบก่อนส่ง','check')}</div>
+    </article><aside class="card stack"><b id="count">ตอบแล้ว ${count}/${t.total} ข้อ</b>
+    ${bar(count,t.total)}<div id="palette">${palette(t)}</div><small>สีส้มคือข้อที่ตอบแล้ว กดเลขเพื่อข้ามข้อ</small>
+    ${btn('ตรวจและส่งคำตอบ','check','secondary')}</aside></div>`,'quiz')
+  // ใช้เวลาคงเหลือจากเซิร์ฟเวอร์ เมื่อรีเฟรชจึงไม่เริ่มนับใหม่
+  let timer
+  if(exam){
+    const tick=()=>{
+      const remaining=(t.end-Date.now())/1000
+      $('#timer').textContent='เหลือ '+clock(remaining)
+      if(remaining<=0)run('finish')
+    }
+    timer=setInterval(tick,1000)
+    tick()
+  }
+  state.cleanup=()=>{clearInterval(timer);stopAudio()}
+}
+// บันทึกก่อนเปลี่ยนสถานะบนหน้าจอ กรณีเน็ตหลุดให้กดตัวเลือกเดิมซ้ำได้
+actions.answer=async n=>{
+  const t=state.round,q=current()
+  $('#saved').textContent='กำลังบันทึก…'
+  try{await api('save',{round:t.id,question:q.id,choice:Number(n)})}
+  catch(e){$('#saved').textContent='ยังไม่บันทึก กรุณาเลือกอีกครั้ง';throw e}
+  q.selected=Number(n)
+  const count=t.items.filter(x=>x.selected!==null).length
+  $('#options').innerHTML=options(q)
+  $('#count').textContent='ตอบแล้ว '+count+'/'+t.total+' ข้อ'
+  $('progress').value=count
+  $('#palette').innerHTML=palette(t)
+  $('#saved').textContent='✓ บันทึกแล้ว'
+}
+actions.go=async n=>{
+  const t=state.round
+  await api('save',{round:t.id,question:t.items[n].id})
+  t.current_pos=Number(n)
+  quiz()
+}
+actions.check=()=>{
+  const t=state.round
+  const blanks=t.items.flatMap((q,i)=>q.selected===null?[i+1]:[])
+  modal(`<section class="stack"><h2>ตรวจคำตอบก่อนส่ง</h2>
+    <p>ตอบแล้ว ${t.total-blanks.length} จาก ${t.total} ข้อ</p>
+    ${blanks.length?'เว้นไว้ '+blanks.length+' ข้อ<div class="numbers">'+blanks.map(n=>btn(n,'go:'+(n-1),'secondary')).join('')+'</div>':''}
+    ${blanks.length&&t.mode==='placement'?'<b>กรุณาตอบให้ครบก่อนรับคำแนะนำ</b>':'<small>ข้อที่เว้นไว้ได้ 0 คะแนน เมื่อส่งแล้วจะแก้ไขไม่ได้</small>'+btn('ยืนยันส่งคำตอบ','finish')}
+    ${btn('กลับไปตรวจอีกครั้ง','close','secondary')}</section>`)
+}
+actions.finish=async()=>{
+  const t=await api('submit',{round:state.round.id})
+  if(t.mode==='placement'){
+    for(const skill of ['Listening','Grammar']){
+      const n=t.items.filter(q=>q.skill===skill&&q.ok).length
+      localStorage.setItem(state.user+skill,recommend(n))
+    }
+  }
+  show(t)
+}
+actions.result=()=>{
+  const t=state.round,blank=t.items.filter(q=>q.selected===null).length
+  const placement=t.mode==='placement'
+  const detail=['Listening','Grammar'].map(skill=>{
+    const qs=t.items.filter(q=>q.skill===skill)
+    if(!qs.length)return ''
+    const score=qs.filter(q=>q.ok).length
+    const level=placement?recommend(score):qs[0].level
+    return `<div class="row"><b>${skill}</b><span>${score}/${qs.length}</span>${bar(score,qs.length)}
+      ${placement?btn('ฝึก '+level,'pick:'+skill+':'+level,'secondary'):''}</div>`
+  }).join('')
+  const first=t.items[0]
+  page(`<div class="narrow stack"><h1>ผล${modes[t.mode]}</h1>
+    <section class="card stack"><div class="score center"><small>${esc(t.title)}</small>
+    <h1>${t.score} / ${t.total} · ${pct(t.score,t.total)}%</h1>
+    ถูก ${t.score} · ผิด ${t.total-t.score-blank} · เว้นไว้ ${blank}</div>${detail}
+    ${placement?'<small>ระดับแนะนำสำหรับเริ่มฝึก เปลี่ยนเองได้ คะแนนนี้ไม่มีผลรับรองระดับภาษา</small>':''}
+    </section><section class="card stack"><h3>เลือกข้อเพื่อดูเฉลย</h3>${palette(t)}
+    ${btn('ดูเฉลยและคำอธิบาย','solution:0')}
+    ${t.score<t.total?btn('ทบทวนเฉพาะข้อที่พลาด ('+(t.total-t.score)+')','start:review:'+t.id,'secondary'):btn('เลือกชุดถัดไป','pick:'+first.skill+':'+first.level,'secondary')}
+    ${btn('ดูประวัติและสถิติ','history','link')}</section></div>`,'history')
+}
+actions.solution=n=>{
+  const t=state.round,i=Number(n)
+  t.current_pos=i
+  const q=current()
+  page(`<section class="narrow stack"><div class="row between"><h2>เฉลยข้อ ${i+1} / ${t.total}</h2>${btn('กลับไปดูคะแนน','result','link')}</div>
+    <article class="card stack"><div class="row between">${badge(q)}<strong>${q.ok?'✓ ถูก':q.selected===null?'เว้นว่าง':'× ผิด'}</strong>
+    <span id="bookmark">${bookmark(q)}</span></div>${audioBox(q,t)}
+    ${q.transcript?'<details><summary>บทถอดเสียง</summary><p>'+esc(q.transcript)+'</p></details>':''}
+    ${options(q,true)}<div class="tip"><b>เฉลย ${'ABCD'[q.correct]}</b><p>${esc(q.explanation)}</p></div>
+    ${palette(t)}<div class="row between">${i?btn('← ก่อนหน้า','solution:'+(i-1),'secondary'):''}
+    ${i+1<t.total?btn('ถัดไป →','solution:'+(i+1)):btn('กลับไปดูคะแนน','result')}</div></article></section>`,'history')
+  state.cleanup=stopAudio
+}

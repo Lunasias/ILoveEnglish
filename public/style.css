@@ -1,0 +1,202 @@
+/* สีและตัวอักษรส่วนกลาง */
+:root{--ink:#20252e;--muted:#646c78;--line:#e1e4e9;--accent:#cf4905;--peach:#fff2e7;--navy:#192d49;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:#fafbfc;color:var(--ink);font:16px/1.6 'Noto Sans Thai',Tahoma,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand,.mode b,.levels b{font-family:Kanit,'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.35}
+h1{font-size:clamp(1.75rem,3vw,2.25rem)}
+h2{font-size:1.48rem}
+h3{font-size:1.13rem}
+h3[lang]{font-family:inherit;font-size:1.28rem;line-height:1.55;margin-bottom:18px}
+small,.muted,footer,p{color:var(--muted)}
+small{display:block;font-size:.88rem}
+b,strong,label{font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button,.tag,.tile,.brand,.muted{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button{text-align:center;background:none;border:1px solid transparent;font-weight:600;line-height:1.45;padding:10px 18px;border-radius:11px;transition:background .16s,border-color .16s,box-shadow .16s}
+button:hover{background:#f3f4f6}
+button:active{transform:translateY(1px)}
+svg{flex:none}
+:focus-visible,.field:focus-within{outline:3px solid #ee8e5466;outline-offset:2px}
+input,select,textarea,.field{border:1px solid #d4d9e0;background:white;border-radius:10px;padding:10px 14px;min-width:0;max-width:100%;font-weight:400}
+select{padding-right:20px}
+label>input:not([type=checkbox]),label>select,label>textarea,.field{display:block;width:100%;margin-top:7px}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle}
+textarea{resize:vertical}
+.primary,.dark{background:var(--accent);color:white}
+.primary:hover{background:#b43e04}
+.dark{background:var(--navy)}
+.dark:hover{background:#294361}
+.big{padding:14px}
+.secondary,.option{background:white;border-color:var(--line)}
+.secondary:hover,.option:hover{border-color:#ee935d;background:#fffaf6}
+.bare,.link{padding:3px;border:0}
+.bare:hover,.link:hover{background:transparent;color:var(--accent)}
+.link{color:var(--accent)}
+.link:hover{text-decoration:underline}
+.danger,.error{color:#b72c30}
+.end{justify-self:end}
+.center{text-align:center}
+.pad{padding:60px 20px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.between{justify-content:space-between}
+.grow{flex:1 1 140px;min-width:0}
+.stack,.grid,.quiz,.levels{display:grid;gap:20px}
+.stack{grid-template-columns:minmax(0,1fr);align-content:start}
+.stack>.tag{justify-self:start}
+.orange,.chosen,.answered,.soundbox,.tip,.score{background:var(--peach);color:var(--accent)}
+.blue{background:#eaf3ff;color:#2769bb}
+.plain{background:#f3f5f8;color:#45536a}
+.tag,.admin{border-radius:8px;font-size:.9rem;padding:5px 11px;font-weight:600}
+.tag svg{width:17px;height:17px}
+.tile{border-radius:16px;width:62px;height:62px;flex:none}
+progress{flex:1 1 80px;width:100%;min-width:60px;height:10px;appearance:none;border:none;border-radius:12px;overflow:hidden;background:#eef0f3;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:#eef0f3}
+progress::-webkit-progress-value{background:var(--accent);border-radius:12px}
+progress::-moz-progress-bar{background:var(--accent)}
+
+/* ล็อกอินและสมัคร */
+.auth{display:grid;grid-template-columns:1fr 1fr;background:white;min-height:100dvh}
+.auth section{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(150deg,#fffaf5,#ffe6cc);font-size:1.1rem;color:#694430;padding:105px 24px 60px}
+.auth h2{font-size:clamp(1.5rem,2.5vw,2.2rem);color:var(--ink);margin-bottom:6px}
+.auth .brand{position:absolute;left:9%;top:6%;color:var(--ink)}
+.authPic{width:min(96%,600px);max-height:53vh;object-fit:contain;margin-bottom:18px}
+.auth form{width:min(86%,416px);margin:auto;padding:44px 0}
+.auth h1{margin:0 0 10px}
+.field{display:flex;gap:12px;align-items:center;color:#767e8c;padding:12px 15px}
+.field input{border:0;padding:0;outline:0;flex:1;color:var(--ink);width:100%}
+.error:empty{display:none}
+
+/* เมนู หน้าหลัก และเลือกชุดฝึก */
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1140px;padding-inline:32px;margin:auto}
+.nav,nav{display:flex;align-items:center;gap:25px}
+.nav{min-height:78px;justify-content:space-between}
+.brand{letter-spacing:-.6px;font-size:1.44rem;white-space:nowrap}
+.brand img{width:38px}
+nav{align-self:stretch}
+nav button{height:100%;border-radius:0;padding:12px 5px;border:0;border-bottom:3px solid transparent;color:var(--muted)}
+nav .active{border-color:var(--accent);color:var(--accent)}
+nav button:hover{background:transparent;color:var(--accent)}
+.avatar{display:grid;place-items:center;width:40px;height:40px;background:#ffead8;color:#b94000;border-radius:50%}
+.user{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin{color:white;background:var(--navy)}
+main{padding-block:32px 68px}
+.narrow{max-width:740px;margin:auto}
+.hero,.banner{display:flex;position:relative;overflow:hidden;align-items:center;justify-content:space-between;border-radius:23px;padding:32px 5%;margin-bottom:22px}
+.hero{min-height:252px;background:linear-gradient(108deg,#fff4e8,#ffe5cd);border:1px solid #ffe1c5}
+.hero>div,.banner>div{width:62%;z-index:1}
+.hero strong{font-size:.82rem;letter-spacing:1.5px;color:#b64108}
+.hero h1{margin:7px 0}
+.hero p,.banner p{color:#544d48;margin-bottom:20px}
+.hero img,.banner img{position:absolute;right:3%;width:39%;height:98%;object-fit:contain}
+.banner h1{margin-bottom:5px;color:var(--ink)}
+.banner p{margin:0 0 10px}
+.card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:25px;box-shadow:0 3px 9px #192b4205}
+.goal{padding:19px 26px;margin-bottom:32px}
+.goal>b,.goal>svg{color:var(--accent)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.mode{justify-content:start;gap:20px;text-align:left}
+.mode:hover{background:white;border-color:#ee935d;box-shadow:0 6px 18px #7e3a0610}
+.mode b{font-size:1.35rem}
+.mode small{margin-top:5px;font-weight:400}
+.mode>svg{margin-left:auto;color:#828893}
+.section{margin:32px 0 14px}
+.levels{grid-template-columns:repeat(4,1fr);margin:16px 0}
+.levels button{display:grid;gap:2px;padding:16px 8px}
+.levels b{font-size:1.5rem}
+.chosen,.option.chosen{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--peach)}
+.list{padding-block:4px}
+.item{padding:20px 0}
+.item+.item{border-top:1px solid var(--line)}
+.item>svg{color:var(--accent)}
+.item h3,.item small{margin-top:4px}
+footer{text-align:center;font-size:.85rem;margin-top:36px}
+
+/* ทำโจทย์และดูเฉลย */
+.quiz{grid-template-columns:minmax(0,1fr) 304px;align-items:start;margin-top:22px}
+.quiz article{padding:32px}
+.numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:9px}
+.numbers button{padding:8px 0;border:1px solid var(--line);font-size:.93rem}
+.numbers .here{outline:2px solid var(--accent);outline-offset:1px}
+.soundbox,.tip,.score{border-radius:14px;padding:18px 22px}
+.soundbox .row,.tip p,details p{margin-top:10px}
+.tip p,details p{color:var(--ink);white-space:pre-line}
+.choices{gap:12px}
+.option{display:flex;align-items:center;justify-content:start;gap:14px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-weight:500}
+.option b{color:var(--ink);background:#f0f2f5;display:grid;place-items:center;border-radius:9px;width:34px;height:34px;flex:none}
+.option.chosen b{background:var(--accent);color:white}
+.option small{margin-left:auto}
+.right{color:#137348;background:#eaf9f1}
+.wrong{color:#ad3035;background:#fff0f0}
+.muted{font-size:.88rem}
+.tabs{border-bottom:1px solid var(--line);margin-top:18px}
+.filters{margin:24px 0}
+.filters select{max-width:min(100%,280px)}
+#summary>p,#summary>h2{margin:18px 0}
+.tools{background:white;padding:12px;position:sticky;bottom:0;border:1px solid var(--line);border-radius:12px;justify-content:flex-end}
+dialog{border:none;border-radius:20px;width:min(500px,94vw);max-height:90dvh;padding:36px;box-shadow:0 20px 70px #192d4920;color:var(--ink)}
+dialog::backdrop{background:#131c2d77;backdrop-filter:blur(3px)}
+dialog h2{padding-right:24px}
+dialog>p{margin:15px 0}
+.close{position:absolute;right:16px;top:16px}
+#notice{position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);padding:14px 22px;border-radius:14px;background:#1b2738;color:white;width:max-content;max-width:88vw}
+.loading,.loading button{cursor:wait}
+.loading:before{content:"";height:3px;position:fixed;top:0;left:0;right:0;background:var(--accent);z-index:9}
+@media(max-width:850px){
+  .wrap{padding-inline:20px}
+  .quiz{grid-template-columns:minmax(0,1fr)}
+  .nav,nav{gap:13px}
+  .user{display:none}
+  .card,.quiz article{padding:18px}
+  .mode{gap:12px}
+  .tile{width:48px;height:48px}
+  .mode b{font-size:1.18rem}
+  .list{padding-block:0}
+}
+@media(max-width:700px){
+  body{font-size:15px}
+  main{padding-block:20px 45px}
+  .auth{display:block}
+  .auth section{padding:20px;height:198px}
+  .auth section>div:last-child{display:none}
+  .auth .brand{position:static}
+  .authPic{height:132px;margin:0}
+  .auth form{padding:28px 0}
+  .nav{flex-wrap:wrap;gap:6px;padding-top:12px}
+  .nav nav{order:4;width:100%;justify-content:center;gap:30px}
+  .brand{font-size:1.27rem}
+  .brand img{width:32px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .hero,.banner{padding:22px;min-height:0}
+  .hero>div,.banner>div{width:100%}
+  .hero strong{font-size:.68rem;letter-spacing:.6px}
+  .hero img,.banner img{width:34%;height:auto;right:1%;bottom:10px}
+  .hero p,.hero h1,.banner p{max-width:72%}
+  .hero h1{font-size:1.55rem}
+  .hero p{font-size:.88rem}
+  .banner>svg{display:none}
+  .row{gap:10px}
+  .goal{margin-bottom:22px}
+  .goal h3{font-size:1rem}
+  .goal>svg{width:24px}
+  .goal progress{order:5;flex-basis:100%}
+  .goal button{margin-left:auto}
+  .levels{gap:8px}
+  .levels button{padding:10px 2px}
+  .item>svg{display:none}
+  .item .grow{flex-basis:120px}
+  button{padding:10px 12px}
+  .item button{font-size:.9rem}
+  .tabs{gap:12px;overflow:auto}
+  .tabs button{white-space:nowrap;font-size:.86rem;padding-inline:1px}
+  .filters select{flex:auto;max-width:100%}
+  dialog{padding:28px 21px}
+  .muted{font-size:.77rem}
+  .option{padding:12px;gap:10px;flex-wrap:wrap}
+  .option span{flex:1 1 115px}
+  .stack{gap:16px}
+  .tools{gap:6px}
+  .tools button{font-size:.88rem;padding:9px}
+}

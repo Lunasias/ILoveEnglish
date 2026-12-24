@@ -2,3 +2,5 @@
 .vercel/
 node_modules/
 .DS_Store
+public/site.js
+public/hero.png
