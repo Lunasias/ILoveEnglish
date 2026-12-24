@@ -1,3 +1,4 @@
+import {artwork} from './lessons.js'
 import { $,actions,api,page,modal,btn,icon,esc,db,toast,badge,levels,select } from './ui.js'
 import { listen,stopAudio } from './practice.js'
 
@@ -19,7 +20,7 @@ actions.library=()=>{
   const matches=(k,v)=>{const field=$('[name="'+k+'"]');return !field.selectedIndex||field.value===v}
   const list=sets.filter(s=>matches('skill',s.skill)&&matches('level',s.level)&&matches('status',labels[s.status])
     &&s.title.toLowerCase().includes($('#search').value.toLowerCase()))
-  $('#library').innerHTML=list.map(s=>`<div class="row item"><div class="grow">${badge(s)}
+  $('#library').innerHTML=list.map(s=>`<div class="row item">${artwork(s,"thumb")}<div class="grow">${badge(s)}
     <h3>${esc(s.title)}</h3><small>${esc(s.topic)} · รุ่น ${s.version} · ${labels[s.status]}</small></div>
     ${btn(s.status==='archived'?'คัดลอก':'แก้ไข','edit:'+s.id,'secondary')}
     ${s.status!=='archived'?btn('เก็บถาวร','archive:'+s.id,'link danger'):''}</div>`).join('')||'ไม่พบชุดฝึก'
@@ -98,7 +99,7 @@ async function save(data){
 actions.draft=async()=>save(await readLesson('draft'))
 actions.preview=async()=>{
   preview=await readLesson('published')
-  modal(`<div class="stack"><h2>ตัวอย่างก่อนเผยแพร่</h2>${badge(preview)}<b>${esc(preview.title)}</b>
+  modal(`<div class="stack"><h2>ตัวอย่างก่อนเผยแพร่</h2>${artwork(preview,"previewCover")}${badge(preview)}<b>${esc(preview.title)}</b>
   ${preview.transcript?btn('ลองฟังเสียง','sample','secondary')+'<p>'+esc(preview.transcript)+'</p>':''}
   ${preview.items.map((q,i)=>`<section class="card"><b>${i+1}. ${esc(q.prompt)}</b>
     ${q.choices.map((c,j)=>`<p>${'ABCD'[j]}. ${esc(c)} ${j===q.correct?'✓':''}</p>`).join('')}

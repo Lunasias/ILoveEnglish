@@ -1,9 +1,11 @@
-/* สีและตัวอักษรส่วนกลาง */
-:root{--ink:#1c1b1b;--muted:#555452;--line:#d3d2d0;--accent:#d65100;--peach:#fff0e2;--navy:#252422;--radius:12px}
+@font-face{font-family:DM;src:url('/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
+@font-face{font-family:'Noto Thai';src:url('/noto-sans-thai.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url('/fraunces.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#0c1c30;--muted:#49576a;--line:#ccd4dd;--accent:#cd4900;--orange:#ff6208;--peach:#fff1e6;--navy:#11263e;--radius:16px}
 *{box-sizing:border-box}
-body{margin:0;background:white;color:var(--ink);font:16px/1.6 'Noto Sans Thai',Tahoma,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:white;color:var(--ink);font:16px/1.6 DM,'Noto Thai',Tahoma,sans-serif;overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}
-h1,h2,h3,.brand,.mode b,.levels b,.streak b,.ring b{font-family:Kanit,'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.35}
+h1,h2,h3,.brand,.levels b{font-weight:720;line-height:1.35;letter-spacing:-.02em}
 h1{font-size:clamp(1.75rem,3vw,2.25rem)}
 h2{font-size:1.48rem}
 h3{font-size:1.13rem}
@@ -46,7 +48,7 @@ textarea{resize:vertical}
 .stack{grid-template-columns:minmax(0,1fr);align-content:start}
 .stack>.tag{justify-self:start}
 .orange,.chosen,.answered,.soundbox,.tip,.score{background:var(--peach);color:var(--accent)}
-.blue{background:var(--peach);color:var(--accent)}
+.blue{background:#edf3fa;color:#183d62}
 .plain{background:#f3f5f8;color:#45536a}
 .tag,.admin{border-radius:8px;font-size:.9rem;padding:5px 11px;font-weight:600}
 .tag svg{width:17px;height:17px}
@@ -57,47 +59,60 @@ progress::-webkit-progress-value{background:var(--accent);border-radius:12px}
 progress::-moz-progress-bar{background:var(--accent)}
 
 /* ล็อกอินและสมัคร */
-.auth{display:grid;grid-template-columns:1fr 1fr;background:white;min-height:100dvh}
-.auth section{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-right:1px solid var(--line);font-size:1.1rem;color:var(--muted);padding:105px 24px 60px}
-.auth h2{font-size:clamp(1.5rem,2.5vw,2.2rem);color:var(--ink);margin-bottom:6px}
-.auth .brand{position:absolute;left:9%;top:6%;color:var(--ink)}
-.authPic{width:min(80%,416px);max-height:48vh;object-fit:contain;margin-bottom:18px}
+.auth{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;width:min(94%,1450px);margin:auto;min-height:100dvh;padding-block:36px}
+.auth section{display:grid;gap:32px}
+.auth .brand{justify-self:start}
+.authScene{height:clamp(440px,65vh,700px);display:flex;align-items:end;padding:6%}
+.authScene .cover{width:100%;object-position:29% center}
+.auth .authScene::before{background:linear-gradient(transparent 54%,#11263efc)}
+.auth .authScene h2{font-size:clamp(2rem,3.4vw,3.5rem);margin:.2em 0 0}
+.auth .eyebrow{font-size:clamp(.75rem,1.1vw,1rem)}
 .auth form{width:min(86%,416px);margin:auto;padding:44px 0}
 .auth h1{margin:0 0 10px}
 .field{display:flex;gap:12px;align-items:center;color:#767e8c;padding:12px 15px}
 .field input{border:0;padding:0;outline:0;flex:1;color:var(--ink);width:100%}
 .error:empty{display:none}
 
-/* เมนูด้านบน ใช้สามช่องเพื่อให้เมนูกลางอยู่ตรงกลางแม้ชื่อยาว */
-.wrap{width:min(88%,1350px);margin:auto}
+/* แถบนำทาง */
+header{border-bottom:1px solid var(--line)}
+.wrap{width:min(94%,1444px);margin:auto}
 .nav,nav,.wordmark{display:flex;align-items:center;gap:18px}
-.nav{width:min(91.2%,1400px);min-height:clamp(72px,5.55vw,85px);padding:0 2%;justify-content:space-between;border-bottom:1px solid var(--line)}
-.nav:has(.wordmark){display:grid;grid-template-columns:1fr auto 1fr}
-.brand{font-size:clamp(1.35rem,2.32vw,2.05rem);line-height:1;letter-spacing:-.025em;gap:.46em;white-space:nowrap}
-.brand img{width:1.55em}
-nav{gap:clamp(20px,3.3vw,50px);align-self:stretch}
+.nav{min-height:clamp(72px,6vw,92px);padding:0 .6%;justify-content:space-between}
+.nav:has(.wordmark){display:grid;grid-template-columns:auto auto 1fr;gap:clamp(20px,2.6vw,40px)}
+.brand{font-size:clamp(1.35rem,2.58vw,2.48rem);font-weight:800;line-height:1;letter-spacing:-.04em;gap:.34em;white-space:nowrap}
+.brand img{width:1.72em}
+nav{gap:clamp(20px,2.3vw,36px);align-self:stretch}
 nav button{position:relative;height:100%;border-radius:0;padding:12px 5px;border:0;color:var(--muted);font-weight:500}
-.nav nav button{font-size:clamp(1rem,1.78vw,1.48rem)}
-nav button:after{position:absolute;content:"";left:0;right:0;bottom:-1px;height:4px;background:var(--accent);transform:scaleX(0);transition:transform .2s}
-nav .active:after,nav button:hover:after{transform:scaleX(1)}
-nav .active,nav button:hover{background:transparent;color:var(--accent)}
-.accountMenu{justify-self:end;font:500 clamp(1.05rem,2vw,1.8rem)/1.35 Kanit,'Noto Sans Thai',sans-serif;gap:.6em}
+.nav nav button{font-size:clamp(1rem,1.7vw,1.63rem)}
+nav button:after{position:absolute;content:"";left:0;right:0;bottom:-1px;height:4px;background:var(--orange);opacity:0;transform:scaleX(0);transition:transform .2s,opacity .2s}
+nav .active:after,nav button:hover:after{opacity:1;transform:scaleX(1)}
+nav .active,nav button:hover{background:transparent;color:var(--ink)}
+nav .active{font-weight:650}
+.accountMenu{justify-self:end;font-size:clamp(1.05rem,1.78vw,1.72rem);font-weight:680;gap:.6em}
 .accountMenu svg{width:.95em;height:.95em}
-.avatar{display:grid;place-items:center;width:clamp(40px,3.7vw,52px);aspect-ratio:1;background:var(--peach);border-radius:50%;overflow:hidden;border:1px solid #ebd6c5}
-.avatar img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);transform-origin:50% 10%}
-.avatar img.custom{transform:none}
+.avatar{display:grid;place-items:center;width:clamp(40px,4.5vw,69px);aspect-ratio:1;background:var(--peach);border-radius:50%;overflow:hidden;border:1px solid #ebd6c5}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .user{max-width:min(16vw,220px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .photoPreview{width:165px;aspect-ratio:1;border-radius:50%;justify-self:center;object-fit:cover}
 .accountPhoto .avatar{width:72px}
 .admin{color:white;background:var(--navy)}
-main{padding-block:34px 64px}
+main{padding-block:clamp(24px,2.2vw,34px) 54px}
+main:not(:has(.dashboard)){max-width:1190px}
+main:has(.quiz){padding-top:22px}
 .narrow{max-width:740px;margin:auto}
 .card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:25px}
-.banner{padding:0 14px 26px 0;border-bottom:1px solid var(--line);margin:0 0 28px;background:white}
-.banner>svg{stroke-width:1.45}
-.banner h1{margin-bottom:5px;color:var(--ink)}
-.banner p{margin:0}
-.banner button{margin-top:14px}
+.banner{padding:26px 3.5%;margin-bottom:28px;min-height:196px;display:flex;align-items:center}
+.banner>div{max-width:44%}
+.banner h1{font-size:clamp(2.3rem,4vw,3.8rem);margin-top:0}
+.banner p{font-size:1.1rem}
+.banner button{margin-top:14px;color:var(--ink);padding:7px 14px}
+.lessonRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:22px;padding:18px 0;border-bottom:1px solid var(--line)}
+.thumb,.previewCover{display:block;object-fit:cover;border-radius:10px;width:140px;aspect-ratio:2;object-position:32% center}
+.previewCover{width:100%;aspect-ratio:2.7}
+.lessonRow .thumb{width:clamp(165px,18vw,240px);aspect-ratio:2.5}
+.lessonRow h3{font-size:1.4rem;margin-block:4px}
+.roundHead .thumb{width:152px;aspect-ratio:2.6}
+.roundHead h2{font-size:clamp(1.35rem,2.3vw,2rem)}
 .section{margin:32px 0 14px}
 .levels{grid-template-columns:repeat(4,1fr);margin:16px 0}
 .levels button{display:grid;gap:2px;padding:14px 8px}
@@ -115,6 +130,14 @@ main{padding-block:34px 64px}
 .numbers button{padding:8px 0;border:1px solid var(--line);font-size:.93rem}
 .numbers .here{outline:2px solid var(--accent);outline-offset:1px}
 .soundbox,.tip,.score{border-radius:14px;padding:18px 22px}
+.soundbox{background:#f0f5fa;color:var(--ink)}
+.soundbox .primary{background:var(--navy)}
+.soundbox .primary:hover{background:#28496c}
+.score.center{text-align:left;padding:26px}
+.score.center small,.score.center .praise{color:#ffd3ad}
+.score.center small{max-width:55%;font-weight:650}
+.score.center::before{background:linear-gradient(90deg,var(--navy) 38%,#11263ec9 55%,transparent 86%)}
+.score h1{margin:8px 0}
 .soundbox .row,.tip p,details p{margin-top:10px}
 .tip p,details p{color:var(--ink);white-space:pre-line}
 .choices{gap:12px}
@@ -155,11 +178,12 @@ dialog>p{margin:15px 0}
   body{font-size:15px}
   main{padding-block:20px 45px}
   .auth{display:block}
-  .auth section{padding:18px;height:192px;border-right:0;border-bottom:1px solid var(--line)}
-  .auth section>div:last-child{display:none}
-  .auth .brand{position:static}
-  .authPic{height:126px;margin:8px 0 0}
-  .auth form{padding:24px 0}
+  .auth section{gap:18px}
+  .auth{padding-block:20px;width:91%}
+  .authScene{height:clamp(148px,42vw,235px);padding:16px}
+  .auth .authScene h2{font-size:1.6rem}
+  .auth .authScene::before{background:linear-gradient(transparent 24%,#11263ebb 66%,#11263efc)}
+  .auth form{width:min(100%,416px);padding:24px 0}
   .auth h1{font-size:1.65rem}
   .nav:has(.wordmark){grid-template-columns:auto 1fr;gap:2px;padding-top:10px}
   .nav nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:30px}
@@ -168,8 +192,29 @@ dialog>p{margin:15px 0}
   .accountMenu{gap:6px;font-size:1rem}
   .user{max-width:21vw}
   .avatar{width:34px}
-  .wordmark:has(.admin)+nav+.accountMenu .user{display:none}
-  .banner>svg{display:none}
+  .wordmark:has(.admin)+nav+.accountMenu .user{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .banner{min-height:162px;padding:18px;margin-bottom:20px}
+  .banner>div{max-width:60%}
+  main .banner::before{background:linear-gradient(90deg,var(--navy) 36%,#11263ebf 57%,transparent 94%)}
+  main .banner .cover{object-position:10% center}
+  main .banner p{font-size:.9rem}
+  main .banner h1{font-size:2rem}
+  .lessonRow{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}
+  .lessonRow .thumb{grid-column:1/-1;width:100%;aspect-ratio:3.15}
+  .lessonRow>div{grid-row:2/4}
+  .lessonRow h3{font-size:1.1rem}
+  .lessonRow>span{text-align:center;font-size:.85rem}
+  .lessonRow>span:empty{display:none}
+  .lessonRow button{grid-row:2/4}
+  .lessonRow>span:not(:empty)+button{grid-row:3}
+  .item .thumb{width:100%;aspect-ratio:3.5}
+  .roundHead .thumb{width:80px;aspect-ratio:1.6}
+  .roundHead .link{font-size:.85rem}
+  .roundHead h2{flex-basis:100px;font-size:1.16rem}
+  .score.center{padding:16px}
+  .score.center h1{font-size:1.45rem}
+  .score.center::before{background:linear-gradient(90deg,var(--navy) 36%,#11263edb 64%,transparent)}
+  .section select{max-width:52%}
   .row{gap:10px}
   .levels{gap:8px}
   .levels button{padding:10px 2px}
@@ -189,7 +234,7 @@ dialog>p{margin:15px 0}
   .tools button{font-size:.88rem;padding:9px}
 }
 @media(max-width:390px){
-  .user{display:none}
+  .accountMenu .user{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
   .wordmark{gap:4px}
   .tabs{gap:6px}
   .tabs button{font-size:.8rem}

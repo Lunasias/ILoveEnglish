@@ -1,3 +1,4 @@
+import {artwork} from './lessons.js'
 import { $,state,actions,refresh,api,page,btn,icon,select,esc,badge,bar,pct,levels,modes } from './ui.js'
 import { weak } from './rules.js'
 
@@ -10,7 +11,7 @@ actions.rows=list=>{
     const lesson=sets.find(s=>s.id===t.sid)
     const skill=t.mode==='practice'?lesson?.skill:null
     const symbol=iconByMode[t.mode]||(skill==='Listening'?'Headphones':'BookOpen')
-    const status=t.submitted?`<i>${icon('Check')}</i> ${t.score}/${t.total}`:'ค้างไว้'
+    const status=t.submitted?`${t.score}/${t.total}`:'ค้างไว้'
     const row=`<span class="attemptTitle"><span>${icon(symbol)}</span><b>${esc(t.title)}</b></span>
       <span class="kind">${skill||modes[t.mode]}</span><time>${dateFormat.format(new Date(t.updated))}</time>
       <span class="result">${status}</span><span class="open">${t.submitted?'ดูผล':'ทำต่อ'}${icon('ChevronRight')}</span>`
@@ -45,7 +46,7 @@ actions.filter=tab=>{
     html=`<p>ตัวกรองทักษะ ระดับ และหัวข้อใช้กับรอบฝึกปกติ</p>${actions.rows(rows.filter(t=>mode==='ทุกโหมด'||mode===modes[t.mode]))}`
   }else if(tab==='marks'){
     const marks=home.marks.filter(q=>skill==='ทุกทักษะ'||skill===q.skill)
-    html=`<section class="card list">${marks.map(q=>`<div class="row item">
+    html=`<section class="card list">${marks.map(q=>`<div class="row item">${artwork(q,"thumb")}
       <div class="grow">${badge(q)}<h3>${esc(q.prompt)}</h3><small>${esc(q.title)}</small></div>
       ${btn('เปิดข้อ','open:'+q.round+':'+q.id)+btn('นำออก','remove:'+q.id,'link')}</div>`).join('')||'ยังไม่มีข้อที่บันทึกไว้'}</section>`
   }else{
@@ -59,7 +60,7 @@ actions.filter=tab=>{
       <section class="card list">${topics.map(s=>{
         const lesson=home.sets.find(x=>x.topic===s.topic&&x.level===s.level&&x.skill===s.skill)
         const advice=s.total<5?'ฝึกเพิ่มอีก '+(5-s.total)+' ข้อ':weak(s)?'ควรฝึกเพิ่ม':'ผ่านเกณฑ์ฝึก'
-        return `<div class="row item"><div class="grow">${badge(s)}<h3>${esc(s.topic)}</h3>
+        return `<div class="row item">${artwork(lesson||s,"thumb")}<div class="grow">${badge(s)}<h3>${esc(s.topic)}</h3>
         <small>${advice} · ${s.score}/${s.total} ข้อ (${pct(s.score,s.total)}%)</small>${bar(s.score,s.total)}</div>
         ${lesson?btn('ฝึกหัวข้อนี้','start:practice:'+lesson.id,weak(s)?'primary':'secondary'):''}</div>`
       }).join('')||'ลองส่งชุดฝึกปกติ 5 ข้อเพื่อเริ่มวิเคราะห์'}</section>`

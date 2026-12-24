@@ -1,3 +1,4 @@
+import {artwork} from './lessons.js'
 import { $,db,state,actions,api,esc,btn,icon,badge,bar,modal,page,toast,run,pct,modes } from './ui.js'
 import { createSaver } from './autosave.js'
 import { recommend,clock } from './rules.js'
@@ -140,7 +141,7 @@ function options(q,graded=false){
 function quiz(){
   const t=state.round,q=current(),i=t.current_pos,exam=t.mode==='exam'
   const count=t.items.filter(x=>x.selected!==null).length
-  page(`<div class="row between"><h2>${esc(t.title)}</h2>
+  page(`<div class="roundHead row between">${artwork(q,'thumb')}<h2 class="grow">${esc(t.title)}</h2>
     ${exam?'<b class="tag orange" id="timer"></b>':btn('ออกไปทำต่อภายหลัง','home','link')}</div>
     <div class="quiz"><article class="card stack">
       <div class="row between">${badge(q)} <b>ข้อ ${i+1} / ${t.total}</b>
@@ -282,7 +283,7 @@ actions.result=()=>{
   const first=t.items[0]
   const next=placement?'ดูชุดฝึกที่แนะนำด้านบน':btn('เลือกชุดถัดไป','pick:'+first.skill+':'+first.level,'secondary')
   page(`<div class="narrow stack"><h1>${t.mode==='practice'?'ผลการฝึก':t.mode==='review'?'ผลการทบทวน':'ผลการ'+modes[t.mode]}</h1>
-    <section class="card stack"><div class="score center"><small>${esc(t.title)}</small>
+    <section class="card stack"><div class="score center">${artwork(t.mode==='practice'?first:{title:'At the Station'})}<small>${esc(t.title)}</small>
     <h1>${t.score} / ${t.total} · ${pct(t.score,t.total)}%</h1>
     ถูก ${t.score} · ผิด ${t.total-t.score-blank} · เว้นไว้ ${blank}
     ${t.score===t.total?'<b class="praise">ถูกครบทุกข้อแล้ว!</b>':''}</div>${detail}
@@ -296,7 +297,7 @@ actions.solution=n=>{
   const t=state.round,i=Number(n)
   t.current_pos=i
   const q=current()
-  page(`<section class="narrow stack"><div class="row between"><h2>เฉลยข้อ ${i+1} / ${t.total}</h2>${btn('กลับไปดูคะแนน','result','link')}</div>
+  page(`<section class="narrow stack"><div class="roundHead row between">${artwork(q,"thumb")}<h2 class="grow">เฉลยข้อ ${i+1} / ${t.total}</h2>${btn('กลับไปดูคะแนน','result','link')}</div>
     <article class="card stack"><div class="row between">${badge(q)}<strong>${q.ok?'✓ ถูก':q.selected===null?'เว้นว่าง':'× ผิด'}</strong>
     <span id="bookmark">${bookmark(q)}</span></div>${audioBox(q,t)}
     ${q.transcript?'<details><summary>บทถอดเสียง</summary><p>'+esc(q.transcript)+'</p></details>':''}

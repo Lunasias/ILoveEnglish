@@ -8,7 +8,7 @@ function display(blob){
   if(state.photo)URL.revokeObjectURL(state.photo)
   state.photo=blob?URL.createObjectURL(blob):null
   for(const image of document.querySelectorAll('[data-avatar]')){
-    image.src=state.photo||'/student.webp'
+    image.src=state.photo||'/listener.webp'
     image.classList.toggle('custom',Boolean(state.photo))
   }
 }
@@ -34,7 +34,7 @@ export async function loadPhoto(){
 actions.picture=()=>{
   modal(`<form data-form="uploadPhoto" class="stack">
     <h2>แก้ไขรูปโปรไฟล์</h2>
-    <img class="photoPreview" alt="ตัวอย่างรูป" src="${state.photo||'/student.webp'}">
+    <img class="photoPreview" alt="ตัวอย่างรูป" src="${state.photo||'/listener.webp'}">
     <label>เลือกรูปภาพ<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
     <small>JPG, PNG หรือ WebP ไม่เกิน 5 MB ระบบจะตัดตรงกลางให้เป็นสี่เหลี่ยมจัตุรัส</small>
     <button class="primary" disabled>บันทึกรูป</button>

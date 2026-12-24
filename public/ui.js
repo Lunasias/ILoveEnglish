@@ -12,7 +12,7 @@ export const levels=['A1','A2','B1','B2']
 export const brand='<div class="brand"><img src="/logo.svg" alt="">ILoveEnglish</div>'
 
 export function avatar(){
-  return `<img data-avatar alt="" class="${state.photo?'custom':''}" src="${state.photo||'/student.webp'}">`
+  return `<img data-avatar alt="" class="${state.photo?'custom':''}" src="${state.photo||'/listener.webp'}">`
 }
 
 // ป้องกันข้อความจากผู้ใช้และโจทย์ถูกตีความเป็น HTML
@@ -66,8 +66,8 @@ export function page(content,active='home'){
   const tabs=admin?[['admin','คลังชุดฝึก'],['home','ดูหน้าเว็บ']]:[['home','หน้าหลัก'],['history','ประวัติการฝึก']]
   $('#app').innerHTML=`<header><div class="wrap nav">
     <div class="wordmark">${btn(brand,'home','bare')}${admin?'<strong class="admin">Admin</strong>':''}</div>
-    <nav>${tabs.map(([id,label])=>btn(label,id,id===active?'active':'')).join('')}</nav>
-    ${btn(`<span class="avatar">${avatar()}</span><span class="user">${esc(state.home.profile.name)}</span>${icon('ChevronDown',16)}`,'account','bare accountMenu')}
+    <nav aria-label="เมนูหลัก">${tabs.map(([id,label])=>btn(label,id,id===active?'active':'')).join('')}</nav>
+    ${btn(`<span class="avatar" role="img" aria-label="บัญชีของฉัน">${avatar()}</span><span class="user">${esc(state.home.profile.name)}</span>${icon('ChevronDown',16)}`,'account','bare accountMenu')}
   </div></header><main class="wrap">${content}</main>`
   window.scrollTo(0,0)
 }
